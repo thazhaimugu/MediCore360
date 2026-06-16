@@ -1,0 +1,192 @@
+/* ── Header ─────────────────────────────────────────── */
+.dc-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.dc-title {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #0d4a45;
+  letter-spacing: -0.01em;
+}
+.dc-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  color: #6b9e99;
+}
+.dc-count {
+  display: inline-block;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.dc-alert { margin-bottom: 18px; }
+
+/* ── Filter tabs ────────────────────────────────────── */
+.dc-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.dc-tab {
+  padding: 10px 22px;
+  background: #fff;
+  border: 1px solid #d1e8e5;
+  border-radius: 10px;
+  color: #6b9e99;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s, transform .05s;
+}
+.dc-tab:hover  { color: #0f766e; border-color: #99f6e4; }
+.dc-tab:active { transform: translateY(1px); }
+.dc-tab-on {
+  background: linear-gradient(135deg, #0f766e 0%, #0d4a45 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(15,118,110,.22);
+}
+
+/* ── Loading / empty ────────────────────────────────── */
+.dc-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 54px 16px;
+  color: #94a3b8;
+  font-size: 0.95rem;
+  text-align: center;
+}
+.dc-empty i {
+  font-size: 2.8rem;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+}
+.dc-empty-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0d4a45;
+  margin-bottom: 6px;
+}
+.dc-empty-sub {
+  font-size: 0.9rem;
+  color: #94a3b8;
+  max-width: 380px;
+}
+
+/* ── Card / Table ───────────────────────────────────── */
+.dc-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 2px 14px rgba(15,118,110,.05);
+  overflow: hidden;
+}
+.dc-table-wrap { overflow-x: auto; }
+.dc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.93rem;
+}
+.dc-table thead th {
+  background: #f0fdfa;
+  color: #0d4a45;
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-transform: none;
+  letter-spacing: .01em;
+  padding: 14px 18px;
+  text-align: left;
+  border-bottom: 1px solid #ccfbf1;
+  white-space: nowrap;
+}
+.dc-th-action { width: 1%; }
+
+.dc-table tbody td {
+  padding: 16px 18px;
+  border-bottom: 1px solid #f1f5f4;
+  vertical-align: middle;
+}
+.dc-row:hover  { background: #f9fffe; }
+.dc-row:last-child td { border-bottom: none; }
+
+.dc-row-unread .dc-td-patient,
+.dc-row-unread .dc-td-problem { font-weight: 700; }
+
+.dc-td-patient {
+  font-weight: 700;
+  color: #0d4a45;
+}
+.dc-td-problem {
+  color: #334155;
+  max-width: 460px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dc-td-meta {
+  color: #6b9e99;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.dc-td-action { text-align: right; }
+
+/* ── Action button ──────────────────────────────────── */
+.dc-btn-view {
+  padding: 8px 16px;
+  background: #fff;
+  border: 1px solid #99f6e4;
+  border-radius: 8px;
+  color: #0f766e;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s, transform .05s;
+  white-space: nowrap;
+}
+.dc-btn-view:hover {
+  background: linear-gradient(135deg, #0f766e 0%, #0d4a45 100%);
+  border-color: transparent;
+  color: #fff;
+}
+.dc-btn-view:active { transform: translateY(1px); }
+
+/* ── Status pills ───────────────────────────────────── */
+.dc-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: .01em;
+}
+.dc-pill[data-tone="pending"]   { background: #fef9c3; color: #854d0e; }
+.dc-pill[data-tone="progress"]  { background: #dbeafe; color: #1d4ed8; }
+.dc-pill[data-tone="resolved"]  { background: #dcfce7; color: #166534; }
+.dc-pill[data-tone="cancelled"] { background: #fee2e2; color: #991b1b; }
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width: 820px) {
+  .dc-table thead { display: none; }
+  .dc-table tbody td {
+    display: block;
+    border-bottom: none;
+    padding: 4px 18px;
+  }
+  .dc-table tbody tr {
+    display: block;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f4;
+  }
+  .dc-td-action { text-align: left; padding-top: 12px; }
+}

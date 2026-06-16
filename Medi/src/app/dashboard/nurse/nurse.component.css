@@ -1,0 +1,61 @@
+.hero {
+  background: linear-gradient(135deg, #134e4a 0%, #0f766e 50%, #14b8a6 100%);
+  border-radius: 14px;
+  padding: 24px 28px;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(15, 118, 110, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute; right: -80px; top: -80px;
+  width: 240px; height: 240px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow { font-size: 0.74rem; letter-spacing: 1px; text-transform: uppercase; color: rgba(255, 255, 255, 0.65); margin-bottom: 4px; }
+.hero-title   { font-size: 1.5rem; font-weight: 700; margin: 0 0 6px; }
+.hero-meta    { font-size: 0.86rem; color: rgba(255, 255, 255, 0.78); }
+.hero-meta .dot { margin: 0 8px; opacity: 0.5; }
+.hero-ic {
+  width: 68px; height: 68px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.9rem; color: rgba(255, 255, 255, 0.85);
+}
+
+.kpi {
+  background: #fff; border-radius: 10px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.07);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 118, 110, 0.12); }
+.kpi-ic    { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+.kpi-n     { font-size: 1.6rem; font-weight: 700; color: #0d4a45; line-height: 1; }
+.kpi-l     { font-size: 0.78rem; color: #6b9e99; margin-top: 4px; }
+
+.card-link {
+  font-size: 0.78rem; font-weight: 600; color: #0f766e; cursor: pointer; text-decoration: none;
+}
+.card-link:hover { text-decoration: underline; }
+
+.cell-meta { color: #8faac4; font-size: 0.8rem; white-space: nowrap; }
+.cell-clip-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #475569;
+  font-size: 0.85rem;
+}
+
+.req-list { list-style: none; margin: 0; padding: 0; }
+.req-list li {
+  padding: 11px 16px;
+  border-bottom: 1px solid #f0fdf9;
+}
+.req-list li:last-child { border-bottom: none; }
+.req-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }

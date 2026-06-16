@@ -1,0 +1,189 @@
+{
+  "Routes": [
+    {
+      "UpstreamPathTemplate": "/api/auth/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Delete", "Options" ],
+      "DownstreamPathTemplate": "/api/auth/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "iam-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/users",
+      "UpstreamHttpMethod": [ "Get", "Options" ],
+      "DownstreamPathTemplate": "/api/users",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "iam-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/users/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Delete", "Options" ],
+      "DownstreamPathTemplate": "/api/users/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "iam-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/audit-logs",
+      "UpstreamHttpMethod": [ "Get", "Options" ],
+      "DownstreamPathTemplate": "/api/audit-logs",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "iam-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/audit-logs/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Options" ],
+      "DownstreamPathTemplate": "/api/audit-logs/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "iam-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/patients",
+      "UpstreamHttpMethod": [ "Get", "Options" ],
+      "DownstreamPathTemplate": "/api/patients",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "patient-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/patients/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Delete", "Options" ],
+      "DownstreamPathTemplate": "/api/patients/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "patient-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/records",
+      "UpstreamHttpMethod": [ "Get", "Options" ],
+      "DownstreamPathTemplate": "/api/records",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "patient-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/records/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Put", "Options" ],
+      "DownstreamPathTemplate": "/api/records/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "patient-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/appointments",
+      "UpstreamHttpMethod": [ "Get", "Post", "Options" ],
+      "DownstreamPathTemplate": "/api/appointments",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "appointment-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/appointments/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Options" ],
+      "DownstreamPathTemplate": "/api/appointments/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "appointment-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/doctoravailability",
+      "UpstreamHttpMethod": [ "Get", "Post", "Options" ],
+      "DownstreamPathTemplate": "/api/doctoravailability",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "appointment-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/doctoravailability/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Delete", "Options" ],
+      "DownstreamPathTemplate": "/api/doctoravailability/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "appointment-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/doctorprofiles",
+      "UpstreamHttpMethod": [ "Get", "Options" ],
+      "DownstreamPathTemplate": "/api/doctorprofiles",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "appointment-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/doctorprofiles/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Put", "Options" ],
+      "DownstreamPathTemplate": "/api/doctorprofiles/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "appointment-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/patientrequests",
+      "UpstreamHttpMethod": [ "Get", "Post", "Options" ],
+      "DownstreamPathTemplate": "/api/patientrequests",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "appointment-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/patientrequests/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Options" ],
+      "DownstreamPathTemplate": "/api/patientrequests/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "appointment-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/invoices",
+      "UpstreamHttpMethod": [ "Get", "Post", "Options" ],
+      "DownstreamPathTemplate": "/api/invoices",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "billing-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/invoices/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Delete", "Options" ],
+      "DownstreamPathTemplate": "/api/invoices/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "billing-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/payments",
+      "UpstreamHttpMethod": [ "Get", "Post", "Options" ],
+      "DownstreamPathTemplate": "/api/payments",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "billing-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/payments/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Options" ],
+      "DownstreamPathTemplate": "/api/payments/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "billing-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/prescriptions",
+      "UpstreamHttpMethod": [ "Get", "Post", "Options" ],
+      "DownstreamPathTemplate": "/api/prescriptions",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "prescription-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/prescriptions/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Options" ],
+      "DownstreamPathTemplate": "/api/prescriptions/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "prescription-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/analytics/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Options" ],
+      "DownstreamPathTemplate": "/api/analytics/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "analytics-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/notifications",
+      "UpstreamHttpMethod": [ "Get", "Post", "Options" ],
+      "DownstreamPathTemplate": "/api/notifications",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "notification-api", "Port": 8080 } ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/notifications/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Post", "Put", "Delete", "Options" ],
+      "DownstreamPathTemplate": "/api/notifications/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [ { "Host": "notification-api", "Port": 8080 } ]
+    }
+  ],
+  "GlobalConfiguration": {
+    "BaseUrl": "http://localhost:5048"
+  }
+}

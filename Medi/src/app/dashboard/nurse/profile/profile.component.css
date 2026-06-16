@@ -1,0 +1,256 @@
+/* ── Hero (compact) ───────────────────────────────── */
+.np-hero {
+  position: relative;
+  background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 55%, #7c3aed 100%);
+  border-radius: 14px;
+  padding: 18px 24px;
+  margin-bottom: 14px;
+  color: #fff;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(91, 33, 182, .2);
+}
+.np-hero-bg {
+  position: absolute;
+  right: -80px; top: -80px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.1) 0%, transparent 70%);
+}
+.np-hero-content {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+  flex-wrap: wrap;
+}
+.np-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fff;
+  color: #5b21b6;
+  font-size: 1.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  flex-shrink: 0;
+  letter-spacing: -1px;
+}
+.np-name {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.np-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.np-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, .15);
+  backdrop-filter: blur(6px);
+}
+.np-chip-role { background: rgba(255,255,255,.18); }
+.np-chip-active { background: rgba(34,197,94,.25); }
+
+/* ── Panel ────────────────────────────────────────── */
+.np-panel {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 2px 12px rgba(91,33,182,.05);
+  overflow: hidden;
+}
+.np-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.np-panel-head i { color: #5b21b6; font-size: 1.1rem; }
+.np-panel-head h3 {
+  font-size: 1rem; font-weight: 700; color: #1e1b4b; margin: 0;
+}
+.np-panel-body { padding: 16px 22px 18px; }
+
+/* ── Detail rows — single stacked column (compact) ─── */
+.np-detail-list { display: block; }
+.np-detail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed #f1f5f9;
+  min-width: 0;
+}
+.np-detail:last-of-type { border-bottom: none; }
+.np-detail-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+}
+.np-detail-text { flex: 1; min-width: 0; }
+.np-detail-lbl {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-bottom: 1px;
+}
+.np-detail-val {
+  font-size: 0.92rem;
+  color: #1e1b4b;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* ── Horizontal action bar ────────────────────────── */
+.np-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+}
+.np-signout {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #b91c1c;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background .15s, transform .05s;
+}
+.np-signout:hover  { background: #fef2f2; }
+.np-signout:active { transform: translateY(1px); }
+
+.np-change-pwd {
+  padding: 10px 18px; border-radius: 10px;
+  border: 1px solid #ddd6fe; background: #f5f3ff; color: #5b21b6;
+  font-weight: 600; font-size: 0.9rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.np-change-pwd:hover  { background: #ede9fe; border-color: #c4b5fd; }
+.np-change-pwd:active { transform: translateY(1px); }
+
+/* ── Password form ────────────────────────────────── */
+.np-field { margin-bottom: 16px; }
+.np-label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #1e1b4b;
+  margin-bottom: 6px;
+}
+.req { color: #dc2626; }
+.np-pw-wrap { position: relative; }
+.np-input {
+  width: 100%;
+  padding: 11px 44px 11px 14px;
+  border: 1.5px solid #e0d4ff;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  color: #1e1b4b;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  background: #faf8ff;
+}
+.np-input:focus {
+  border-color: #5b21b6;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(91, 33, 182, .12);
+}
+.np-pw-toggle {
+  position: absolute;
+  right: 6px; top: 50%;
+  transform: translateY(-50%);
+  width: 34px; height: 34px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.np-pw-toggle:hover { background: #f5f3ff; color: #5b21b6; }
+.np-field-err {
+  font-size: 0.82rem;
+  color: #b91c1c;
+  margin-top: 4px;
+}
+
+.np-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  justify-content: center;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, #5b21b6 0%, #4c1d95 100%);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 4px;
+  box-shadow: 0 2px 10px rgba(91,33,182,.22);
+  transition: opacity .15s, transform .05s;
+}
+.np-submit:hover    { opacity: .92; }
+.np-submit:active   { transform: translateY(1px); }
+.np-submit:disabled { opacity: .65; cursor: not-allowed; }
+
+.np-hint {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.np-hint i { color: #5b21b6; }
+
+/* ── Alerts ───────────────────────────────────────── */
+.np-alert {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+}
+.np-alert-ok  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.np-alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+/* ── Responsive ───────────────────────────────────── */
+@media (max-width: 720px) {
+  .np-actions { grid-template-columns: 1fr; }
+}
+@media (max-width: 540px) {
+  .np-hero { padding: 16px 16px; }
+  .np-hero-content { gap: 14px; }
+  .np-avatar { width: 56px; height: 56px; font-size: 1.6rem; }
+  .np-name { font-size: 1.2rem; }
+}

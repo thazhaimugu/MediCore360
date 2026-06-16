@@ -1,0 +1,95 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Receptionist"
+  pageTitle="Patient Appointment Requests"
+  profileRoute="/receptionist/profile"
+>
+  <p class="pr-subtitle">
+    Messages from patients requesting appointments. Book their appointment then mark as handled.
+  </p>
+
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <div class="pr-panel">
+    <div class="pr-panel-head">
+      <div class="pr-panel-title">
+        <i class="bi bi-envelope-paper"></i>
+        <h3>Pending Requests</h3>
+      </div>
+      <span class="pr-unhandled">{{ rows.length }} unhandled</span>
+    </div>
+
+    <div class="pr-panel-body">
+      @if (loading) {
+        <div class="pr-state"><i class="bi bi-hourglass-split me-2"></i>Loading...</div>
+      }
+
+      @if (!loading && rows.length === 0) {
+        <div class="pr-empty">
+          <i class="bi bi-envelope-open"></i>
+          <div>No pending requests. All caught up!</div>
+        </div>
+      }
+
+      @if (!loading && rows.length > 0) {
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Message</th>
+              <th>Preferred Date</th>
+              <th>Preferred Time</th>
+              <th>Sent</th>
+              <th class="pr-actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows; track r) {
+              <tr>
+                <td>
+                  <div class="pr-patient-cell">
+                    <span class="pr-patient">{{ r.patientName }}</span>
+                    @if (r.patientEmail) {
+                      <small class="pr-patient-email">{{ r.patientEmail }}</small>
+                    }
+                  </div>
+                </td>
+                <td class="pr-msg">{{ r.message }}</td>
+                <td>{{ r.preferredDate || '—' }}</td>
+                <td>{{ r.preferredTime || '—' }}</td>
+                <td>{{ r.submittedAt | date: 'dd MMM yyyy' }}</td>
+                <td>
+                  <div class="pr-action-group">
+                    <button
+                      class="pr-btn pr-btn-book"
+                      (click)="book(r)"
+                      title="Book appointment for this request"
+                    >
+                      <i class="bi bi-calendar-plus"></i> Book
+                    </button>
+                    <button
+                      class="pr-btn pr-btn-done"
+                      (click)="markDone(r)"
+                      title="Mark as handled (without booking)"
+                    >
+                      <i class="bi bi-check2"></i> Done
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</app-layout>

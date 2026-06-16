@@ -1,0 +1,179 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="Pending Requests"
+  profileRoute="/doctor/profile"
+>
+  <!-- ── Hero summary band ─────────────────────────── -->
+  <div class="pr-hero">
+    <div class="pr-hero-left">
+      <div class="pr-hero-eyebrow">Triage Queue</div>
+      <h2 class="pr-hero-title">Pending Patient Requests</h2>
+      <p class="pr-hero-sub">Oldest cases are listed first — respond to keep your queue clear.</p>
+    </div>
+    @if (!loading && allCards.length > 0) {
+      <div class="pr-hero-stats">
+        <div class="pr-stat">
+          <div class="pr-stat-n">{{ summary.total }}</div>
+          <div class="pr-stat-l">Pending</div>
+        </div>
+        <div class="pr-stat pr-stat-divider">
+          <div class="pr-stat-n pr-stat-hot">{{ summary.hot }}</div>
+          <div class="pr-stat-l">Over 24h</div>
+        </div>
+        <div class="pr-stat pr-stat-divider">
+          <div class="pr-stat-n">{{ summary.untouched }}</div>
+          <div class="pr-stat-l">Untouched</div>
+        </div>
+        <div class="pr-stat pr-stat-divider">
+          <div class="pr-stat-n-small">{{ summary.oldest }}</div>
+          <div class="pr-stat-l">Oldest</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Banners -->
+  @if (errorMsg) {
+    <div class="alert alert-danger pr-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Filter chips -->
+  <div class="pr-tabs">
+    @for (f of filters; track f) {
+      <button
+        type="button"
+        class="pr-tab"
+        [class.pr-tab-on]="activeFilter === f.key"
+        (click)="setFilter(f.key)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="pr-state"><i class="bi bi-hourglass-split me-2"></i> Loading queue...</div>
+  }
+
+  <!-- Empty -->
+  @if (!loading && !errorMsg && allCards.length === 0) {
+    <div class="pr-state pr-empty">
+      <div class="pr-empty-ic"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="pr-empty-title">All caught up!</div>
+      <div class="pr-empty-sub">No patient requests are waiting for you right now.</div>
+    </div>
+  }
+
+  <!-- Empty after filter -->
+  @if (!loading && allCards.length > 0 && cards.length === 0) {
+    <div class="pr-state pr-empty">
+      <div class="pr-empty-ic pr-empty-ic-neutral"><i class="bi bi-funnel"></i></div>
+      <div class="pr-empty-title">Nothing matches this filter</div>
+      <div class="pr-empty-sub">Try switching to another tab to see other pending requests.</div>
+    </div>
+  }
+
+  <!-- Queue -->
+  @if (!loading && cards.length > 0) {
+    <div class="pr-queue">
+      @for (c of cards; track c) {
+        <div
+          class="pr-card"
+          [class.pr-card-hot]="c.priority === 'hot'"
+          [class.pr-card-warm]="c.priority === 'warm'"
+          [class.pr-card-flash]="flashId === c.id"
+        >
+          <!-- Priority bar -->
+          <span class="pr-bar"></span>
+          <!-- Header row -->
+          <div class="pr-row">
+            <div class="pr-id-block">
+              <div class="pr-avatar">{{ initials(c.patientName) }}</div>
+              <div class="pr-id-text">
+                <div class="pr-name">{{ c.patientName }}</div>
+                <div class="pr-sub">
+                  <i class="bi bi-clock me-1"></i>{{ c.ageLabel }}
+                  <span class="pr-sep">·</span>
+                  {{ c.submittedAt | date: 'dd MMM, hh:mm a' }}
+                </div>
+              </div>
+            </div>
+            <div class="pr-badges">
+              @if (c.priority === 'hot') {
+                <span class="pr-tag pr-tag-priority"> <i class="bi bi-fire"></i> Over 24h </span>
+              }
+              @if (c.priority === 'warm') {
+                <span class="pr-tag pr-tag-priority pr-tag-warm">
+                  <i class="bi bi-hourglass-split"></i> New
+                </span>
+              }
+              <span
+                class="pr-tag pr-tag-status"
+                [class.pr-tag-status-untouched]="c.unread"
+                [class.pr-tag-status-review]="!c.unread"
+              >
+                {{ c.unread ? 'Untouched' : 'In review' }}
+              </span>
+            </div>
+          </div>
+          <!-- Problem body -->
+          <h4 class="pr-title">{{ c.problemTitle }}</h4>
+          @if (c.problemDetails) {
+            <p class="pr-details">{{ c.problemDetails }}</p>
+          }
+          <!-- Actions -->
+          <div class="pr-actions">
+            <button class="pr-btn-primary" type="button" (click)="toggleExpand(c)">
+              <i class="bi" [ngClass]="expandedId === c.id ? 'bi-x-lg' : 'bi-reply-fill'"></i>
+              {{ expandedId === c.id ? 'Cancel' : 'Respond Now' }}
+            </button>
+            <button class="pr-btn-secondary" type="button" (click)="openFull(c, $event)">
+              <i class="bi bi-arrow-up-right"></i> Open full
+            </button>
+          </div>
+          <!-- Inline response form -->
+          @if (expandedId === c.id) {
+            <div class="pr-response">
+              <label class="pr-r-label" [for]="'pr-r-' + c.id">Your response</label>
+              <textarea
+                [id]="'pr-r-' + c.id"
+                class="pr-r-input"
+                rows="3"
+                placeholder="Write your reply for {{ c.patientName }}..."
+                [(ngModel)]="responseText"
+                name="responseText"
+                minlength="4"
+              ></textarea>
+              <label class="pr-r-check">
+                <input type="checkbox" [(ngModel)]="markResolved" name="markResolved" />
+                <span>Mark this request as resolved</span>
+              </label>
+              <div class="pr-r-actions">
+                <button
+                  class="pr-btn-primary pr-btn-send"
+                  type="button"
+                  [disabled]="(responseText || '').trim().length < 4 || submittingId === c.id"
+                  (click)="sendInline(c)"
+                >
+                  <i
+                    class="bi"
+                    [ngClass]="submittingId === c.id ? 'bi-hourglass-split' : 'bi-send-fill'"
+                  ></i>
+                  {{ submittingId === c.id ? 'Sending...' : 'Send Response' }}
+                </button>
+                <span class="pr-r-hint">Patient will see this immediately.</span>
+              </div>
+            </div>
+          }
+          @if (flashId === c.id) {
+            <div class="pr-flash"><i class="bi bi-check-circle-fill"></i> Response sent</div>
+          }
+        </div>
+      }
+    </div>
+  }
+</app-layout>

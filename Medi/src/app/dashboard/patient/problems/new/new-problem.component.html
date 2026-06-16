@@ -1,0 +1,67 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="Report a complaint"
+  profileRoute="/patient/profile"
+>
+  <p class="np-subtitle">Describe what you are experiencing and a doctor will respond.</p>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger np-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+  }
+
+  <div class="np-card">
+    <div class="np-card-label">DESCRIBE YOUR PROBLEM</div>
+
+    <form #npForm="ngForm" (ngSubmit)="submit(npForm)" autocomplete="off" novalidate>
+      <div class="np-form-group">
+        <label class="np-label"
+          >What is your main problem or symptom? <span class="req">*</span></label
+        >
+        <textarea
+          class="np-input np-textarea"
+          rows="5"
+          [(ngModel)]="mainProblem"
+          name="mainProblem"
+          required
+          minlength="4"
+          #mainCtrl="ngModel"
+        ></textarea>
+        @if (mainCtrl.invalid && (mainCtrl.touched || npForm.submitted)) {
+          <div class="field-error">
+            @if (mainCtrl.errors?.['required']) {
+              <span>Please describe your problem.</span>
+            }
+            @if (mainCtrl.errors?.['minlength']) {
+              <span>Please give at least a few words so the doctor can help.</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="np-form-group">
+        <label class="np-label"
+          >Additional details <span class="np-optional">(optional)</span></label
+        >
+        <textarea
+          class="np-input np-textarea np-textarea-sm"
+          rows="3"
+          [(ngModel)]="additionalDetails"
+          name="additionalDetails"
+        ></textarea>
+      </div>
+    </form>
+  </div>
+
+  <div class="np-actions">
+    <button class="btn-submit" (click)="submit(npForm)" [disabled]="submitting">
+      <i class="bi" [ngClass]="submitting ? 'bi-hourglass-split' : 'bi-send'"></i>
+      <span>{{ submitting ? 'Submitting...' : 'Submit Problem' }}</span>
+    </button>
+    <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="submitting">
+      Cancel
+    </button>
+  </div>
+</app-layout>

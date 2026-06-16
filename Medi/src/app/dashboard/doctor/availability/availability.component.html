@@ -1,0 +1,164 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Doctor"
+  pageTitle="My Availability"
+  profileRoute="/doctor/profile"
+>
+  <p class="page-s">
+    Publish the dates and times you're available so the receptionist can book patients into your
+    real slots.
+  </p>
+
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Publish form -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <i class="bi bi-plus-circle me-2 text-success"></i>New Availability
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Date</label>
+          <input
+            type="date"
+            class="form-control"
+            [(ngModel)]="form.availableDate"
+            [min]="todayIso()"
+            [class.is-invalid]="form.availableDate && form.availableDate < todayIso()"
+          />
+          @if (form.availableDate && form.availableDate < todayIso()) {
+            <div class="invalid-feedback">Availability date cannot be in the past.</div>
+          }
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Start Time</label>
+          <input type="time" class="form-control" [(ngModel)]="form.startTime" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">End Time</label>
+          <input type="time" class="form-control" [(ngModel)]="form.endTime" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Slot Duration (min)</label>
+          <select class="form-select" [(ngModel)]="form.slotDurationMinutes">
+            <option [ngValue]="15">15</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="30">30</option>
+            <option [ngValue]="45">45</option>
+            <option [ngValue]="60">60</option>
+          </select>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end mt-3">
+        <button class="btn-g" (click)="save()" [disabled]="saving">
+          <i class="bi bi-calendar-plus me-1"></i>{{ saving ? 'Saving…' : 'New' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Published schedules -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-clock-history me-2"></i>Published Schedules</span>
+      <span class="stat-l">{{ rows.length }} entries</span>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="text-center py-5 stat-l">
+          <i class="bi bi-hourglass-split me-2"></i>Loading availability…
+        </div>
+      }
+      @if (!loading && rows.length === 0) {
+        <div class="text-center py-5 stat-l">
+          No availability published yet. Use the form above to add your first schedule.
+        </div>
+      }
+      @if (!loading && rows.length > 0) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Hours</th>
+              <th>Slot Duration</th>
+              <th>Total</th>
+              <th>Booked</th>
+              <th>Free</th>
+              <th>Utilisation</th>
+              <th>Active</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows; track r) {
+              <tr>
+                <td class="fw-semibold" style="color: #0d4a45">
+                  {{ formatDate(r.availableDate) }}
+                </td>
+                <td class="cell-meta">
+                  {{ formatTime(r.startTime) }} – {{ formatTime(r.endTime) }}
+                </td>
+                <td class="cell-meta">{{ r.slotDurationMinutes }} min</td>
+                <td>
+                  <span class="pill pill-x">{{ r.totalSlots }}</span>
+                </td>
+                <td>
+                  <span class="pill" [class]="r.bookedSlots > 0 ? 'pill-r' : 'pill-x'">
+                    {{ r.bookedSlots }}
+                  </span>
+                </td>
+                <td>
+                  <span class="pill" [class]="r.availableSlots > 0 ? 'pill-d' : 'pill-a'">
+                    {{ r.availableSlots }}
+                  </span>
+                </td>
+                <td class="util-cell">
+                  <div class="util-bar">
+                    <div class="util-bar-fill" [style.width.%]="utilisationPct(r)"></div>
+                  </div>
+                  <span class="util-pct">{{ utilisationPct(r) }}%</span>
+                </td>
+                <td>
+                  <span class="pill" [class]="r.isActive ? 'pill-d' : 'pill-x'">
+                    {{ r.isActive ? 'Active' : 'Paused' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="d-flex gap-2">
+                    <button
+                      class="btn-outline-teal"
+                      (click)="toggleActive(r)"
+                      style="font-size: 0.78rem; padding: 4px 10px"
+                    >
+                      {{ r.isActive ? 'Pause' : 'Resume' }}
+                    </button>
+                    <button
+                      class="btn-danger-sm"
+                      (click)="remove(r)"
+                      [disabled]="r.bookedSlots > 0"
+                      [title]="
+                        r.bookedSlots > 0 ? 'Cannot delete — slots are booked' : 'Delete schedule'
+                      "
+                    >
+                      <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</app-layout>

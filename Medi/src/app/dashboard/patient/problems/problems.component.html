@@ -1,0 +1,85 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="My Complaints"
+  profileRoute="/patient/profile"
+>
+  <!-- Page header -->
+  <div class="prob-header">
+    <p class="prob-subtitle">
+      Problems you have submitted. The receptionist will assign a doctor to review them.
+    </p>
+    <button class="btn-report" (click)="reportNewProblem()">
+      <i class="bi bi-plus-lg"></i> Report New Complaint
+    </button>
+  </div>
+
+  <!-- Banners -->
+  @if (errorMessage) {
+    <div class="alert alert-danger prob-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="prob-state"><i class="bi bi-hourglass-split"></i> Loading your problems...</div>
+  }
+
+  <!-- Empty -->
+  @if (!loading && !errorMessage && rows.length === 0) {
+    <div class="prob-state prob-empty">
+      <i class="bi bi-chat-square-text"></i>
+      <div class="prob-empty-title">No problems reported yet</div>
+      <div class="prob-empty-sub">
+        When you describe a symptom, the receptionist will assign a doctor and their reply will
+        appear here.
+      </div>
+      <button class="btn-report btn-report-secondary" (click)="reportNewProblem()">
+        <i class="bi bi-plus-lg"></i> Report a Complaint
+      </button>
+    </div>
+  }
+
+  <!-- Problem list -->
+  @if (!loading && rows.length > 0) {
+    <div class="prob-list">
+      @for (r of rows; track r) {
+        <div class="prob-card">
+          <div class="prob-row-top">
+            <span class="status-pill" [attr.data-tone]="statusInfo(r.status).tone">
+              {{ statusInfo(r.status).label }}
+            </span>
+            <span class="prob-dates"> Submitted {{ r.submittedAt | date: 'dd MMM yyyy' }} </span>
+          </div>
+          <h3 class="prob-title">{{ r.problemTitle }}</h3>
+          @if (r.problemDetails) {
+            <p class="prob-details">{{ r.problemDetails }}</p>
+          }
+          <!-- Doctor reply (shown only when the doctor has responded) -->
+          @if (r.doctorReply) {
+            <div class="prob-reply">
+              <div class="prob-reply-head">
+                <i class="bi bi-reply-fill"></i>
+                <strong>Dr. {{ r.doctorName || 'Doctor' }} replied</strong>
+              </div>
+              <div class="prob-reply-body">{{ r.doctorReply }}</div>
+            </div>
+          }
+          <!-- Awaiting reply hint -->
+          @if (!r.doctorReply) {
+            <div class="prob-awaiting">
+              <i class="bi bi-clock"></i>
+              @if (!r.doctorName) {
+                <span>Your request is with the receptionist — a doctor will be assigned soon.</span>
+              }
+              @if (r.doctorName) {
+                <span>Assigned to Dr. {{ r.doctorName }} — awaiting their reply.</span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</app-layout>

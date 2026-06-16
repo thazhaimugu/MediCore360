@@ -1,0 +1,272 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Doctor"
+  pageTitle="Doctor Dashboard"
+  profileRoute="/doctor/profile"
+>
+  <!-- ── Hero ─────────────────────────────────────── -->
+  <div class="doc-hero mb-4">
+    <div class="doc-hero-text">
+      <div class="doc-hero-eyebrow">Doctor Console</div>
+      <h2 class="doc-hero-title">{{ greeting() }}, Dr. {{ user?.name || 'Doctor' }}</h2>
+      <div class="doc-hero-meta">
+        <i class="bi bi-calendar2-check me-1"></i>{{ todaysCount }} appointments today
+        <span class="dot">·</span>
+        <i class="bi bi-hourglass-split me-1"></i>{{ pendingRequestsCount }} pending
+      </div>
+    </div>
+    <div class="doc-hero-ic"><i class="bi bi-person-badge"></i></div>
+  </div>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  @if (loading) {
+    <div class="card mb-3">
+      <div class="card-body text-center" style="padding: 50px; color: #6b9e99">
+        <i class="bi bi-hourglass-split me-2"></i>Loading dashboard…
+      </div>
+    </div>
+  }
+
+  @if (!loading) {
+    <!-- ── 4 primary KPI tiles ─────────────────────── -->
+    <div class="kpi-row mb-4">
+      <div class="kpi kpi-teal">
+        <div class="kpi-ic"><i class="bi bi-calendar2-check-fill"></i></div>
+        <div class="kpi-meta">
+          <div class="kpi-n">{{ todaysCount }}</div>
+          <div class="kpi-l">Today's Appointments</div>
+        </div>
+      </div>
+      <div class="kpi kpi-blue">
+        <div class="kpi-ic"><i class="bi bi-people-fill"></i></div>
+        <div class="kpi-meta">
+          <div class="kpi-n">{{ myPatientsCount }}</div>
+          <div class="kpi-l">My Patients</div>
+        </div>
+      </div>
+      <div class="kpi kpi-orange">
+        <div class="kpi-ic"><i class="bi bi-hourglass-split"></i></div>
+        <div class="kpi-meta">
+          <div class="kpi-n">{{ pendingRequestsCount }}</div>
+          <div class="kpi-l">Pending Requests</div>
+        </div>
+      </div>
+      <div class="kpi kpi-violet">
+        <div class="kpi-ic"><i class="bi bi-capsule"></i></div>
+        <div class="kpi-meta">
+          <div class="kpi-n">{{ activeRxCount }}</div>
+          <div class="kpi-l">Active Prescriptions</div>
+        </div>
+      </div>
+    </div>
+    <!-- ── Quick actions ───────────────────────────── -->
+    <div class="qa-card mb-4">
+      <div class="qa-title">Quick Actions</div>
+      <div class="qa-row">
+        <button class="qa-btn qa-teal" (click)="go('/doctor/patients')">
+          <i class="bi bi-people me-2"></i>My Patients
+        </button>
+        <button class="qa-btn qa-red" (click)="go('/doctor/complaints')">
+          <i class="bi bi-chat-square-text me-2"></i>All Complaints
+        </button>
+        <button class="qa-btn qa-amber" (click)="go('/doctor/pending-requests')">
+          <i class="bi bi-envelope-paper me-2"></i>Pending Requests
+          @if (pendingRequestsCount > 0) {
+            <span class="qa-badge">{{ pendingRequestsCount }}</span>
+          }
+        </button>
+        <button class="qa-btn qa-violet" (click)="go('/doctor/prescriptions')">
+          <i class="bi bi-capsule-pill me-2"></i>Prescriptions
+        </button>
+      </div>
+    </div>
+    <!-- ── Two-column: appointments/patients toggle + pending requests ───── -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-7">
+        <div class="card h-100">
+          <div
+            class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2"
+          >
+            <span>
+              <i class="bi bi-clock-history me-2" style="color: #0f766e"></i>
+              Clinical Snapshot
+            </span>
+            <div class="d-flex gap-2">
+              <button
+                class="btn-tab"
+                [class.btn-tab-on]="activeListTab === 'appointments'"
+                (click)="activeListTab = 'appointments'"
+              >
+                <i class="bi bi-calendar2-check me-1"></i>Today
+                <span class="badge-count">{{ todayAppointments.length }}</span>
+              </button>
+              <button
+                class="btn-tab"
+                [class.btn-tab-on]="activeListTab === 'patients'"
+                (click)="activeListTab = 'patients'"
+              >
+                <i class="bi bi-people me-1"></i>My Patients
+                <span class="badge-count">{{ myPatients.length }}</span>
+              </button>
+            </div>
+          </div>
+          <!-- Today's appointments -->
+          @if (activeListTab === 'appointments') {
+            <div class="card-body p-0">
+              @if (todayAppointments.length === 0) {
+                <div class="text-center py-4 stat-l">No appointments scheduled for today.</div>
+              }
+              @if (todayAppointments.length > 0) {
+                <table class="table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Patient</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (a of todayAppointments; track a) {
+                      <tr>
+                        <td class="cell-meta">{{ a.time }}</td>
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <div class="av-sm">{{ initials(a.patientName) }}</div>
+                            <span class="fw-semibold">{{ a.patientName }}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span class="pill" [class]="a.statusClass">{{ a.statusLabel }}</span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </div>
+          }
+          <!-- My patients -->
+          @if (activeListTab === 'patients') {
+            <div class="card-body p-0">
+              @if (myPatients.length === 0) {
+                <div class="text-center py-4 stat-l">
+                  No patients yet — they'll appear once you take appointments.
+                </div>
+              }
+              @if (myPatients.length > 0) {
+                <table class="table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Blood</th>
+                      <th>Condition</th>
+                      <th>Last Visit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (p of myPatients; track p) {
+                      <tr>
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <div class="av-sm">{{ initials(p.name) }}</div>
+                            <span class="fw-semibold">{{ p.name }}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span class="pill pill-p">{{ p.bloodGroup }}</span>
+                        </td>
+                        <td class="cell-meta">{{ p.condition || '—' }}</td>
+                        <td class="cell-meta">
+                          {{ p.lastVisit ? (p.lastVisit | date: 'dd MMM yyyy') : '—' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </div>
+          }
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span
+              ><i class="bi bi-exclamation-triangle me-2" style="color: #c2410c"></i>Needs Your
+              Attention</span
+            >
+            @if (pendingRequests.length > 0) {
+              <span class="stat-l">{{ pendingRequests.length }} pending</span>
+            }
+          </div>
+          <div class="card-body p-0">
+            @if (pendingRequests.length === 0) {
+              <div class="empty-state">
+                <div class="empty-ic"><i class="bi bi-check-circle-fill"></i></div>
+                <div class="empty-title">All caught up!</div>
+                <div class="empty-sub">No patient requests waiting for you.</div>
+              </div>
+            }
+            @if (pendingRequests.length > 0) {
+              <ul class="req-list">
+                @for (r of pendingRequests; track r) {
+                  <li
+                    class="req-item"
+                    (click)="go('/doctor/complaints/' + r.patientRequestId)"
+                    role="button"
+                    tabindex="0"
+                  >
+                    <span
+                      class="req-priority"
+                      [class.req-priority-hot]="r.statusLabel === 'Pending'"
+                      [class.req-priority-warm]="r.statusLabel === 'Assigned'"
+                    ></span>
+                    <div class="req-main">
+                      <div class="req-head">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                          <div class="av-sm">{{ initials(r.patientName) }}</div>
+                          <div class="min-w-0">
+                            <div class="fw-semibold cell-clip">{{ r.patientName }}</div>
+                            <div class="cell-meta">
+                              {{ r.createdAtUtc | date: 'dd MMM, HH:mm' }}
+                            </div>
+                          </div>
+                        </div>
+                        <span class="pill" [class]="r.statusClass">{{ r.statusLabel }}</span>
+                      </div>
+                      <div class="req-body cell-clip-2" [title]="r.problemDescription">
+                        {{ r.problemDescription }}
+                      </div>
+                      <div class="req-cta">
+                        <span class="req-cta-link">
+                          <i class="bi bi-reply-fill"></i> Respond
+                          <i class="bi bi-arrow-right req-cta-arrow"></i>
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+            @if (pendingRequests.length > 0) {
+              <div
+                class="req-footer"
+                (click)="go('/doctor/pending-requests')"
+                role="button"
+                tabindex="0"
+              >
+                View all pending requests
+                <i class="bi bi-arrow-right ms-1"></i>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</app-layout>

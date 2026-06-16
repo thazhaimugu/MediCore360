@@ -1,0 +1,222 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Receptionist"
+  pageTitle="Book Appointment"
+  profileRoute="/receptionist/profile"
+>
+  <p class="page-s">Schedule a new appointment based on the doctor's published availability.</p>
+
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Banner shown only when we landed here from a Patient Request -->
+  @if (fromRequestId) {
+    <div
+      class="alert alert-info mb-3"
+      style="background: #e6f7f4; border: 1px solid #99f6e4; color: #0f766e"
+    >
+      <i class="bi bi-info-circle me-2"></i>
+      Booking from a patient request
+      @if (fromRequestPatientName) {
+        <span>
+          for <strong>{{ fromRequestPatientName }}</strong></span
+        >
+      }
+      — the request will be marked as handled automatically after booking.
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header">
+      <i class="bi bi-calendar-plus me-2" style="color: #0f766e"></i>New Appointment
+    </div>
+    <div class="card-body">
+      @if (loading) {
+        <div class="text-center py-3" style="color: #6b9e99">
+          <i class="bi bi-hourglass-split me-2"></i>Loading patients and doctors…
+        </div>
+      }
+
+      @if (!loading) {
+        <div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Patient *</label>
+              <select class="form-select" [(ngModel)]="patientId">
+                <option [ngValue]="null" disabled>Select patient…</option>
+                @for (p of patients; track p) {
+                  <option [ngValue]="p.patientID">{{ p.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Doctor *</label>
+              <select class="form-select" [(ngModel)]="doctorId" (ngModelChange)="onDoctorChange()">
+                <option [ngValue]="null" disabled>Select doctor…</option>
+                @for (d of doctors; track d) {
+                  <option [ngValue]="d.doctorId">Dr. {{ d.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date *</label>
+            @if (datesLoading) {
+              <div class="text-center py-3" style="color: #6b9e99">
+                <i class="bi bi-hourglass-split me-2"></i>Loading available dates…
+              </div>
+            }
+            @if (!datesLoading && !doctorId) {
+              <div class="alert alert-warning py-2 mb-0" style="font-size: 0.86rem">
+                <i class="bi bi-info-circle me-2"></i>Select a doctor to see available dates.
+              </div>
+            }
+            @if (!datesLoading && doctorId && availableDates.length === 0) {
+              <div class="alert alert-warning py-2 mb-0" style="font-size: 0.86rem">
+                <i class="bi bi-info-circle me-2"></i>This doctor has no available days in the next
+                90 days.
+              </div>
+            }
+            @if (!datesLoading && availableDates.length > 0) {
+              <div class="d-flex gap-2 flex-wrap">
+                @for (d of availableDates; track d) {
+                  <button
+                    type="button"
+                    class="slot-btn"
+                    [class.slot-on]="date === d"
+                    (click)="pickDate(d)"
+                  >
+                    {{ formatDateChip(d) }}
+                  </button>
+                }
+              </div>
+            }
+            @if (dateError) {
+              <div class="text-danger mt-2" style="font-size: 0.85rem">
+                <i class="bi bi-exclamation-circle me-1"></i>{{ dateError }}
+              </div>
+            }
+          </div>
+          <label class="form-label">Time Slot *</label>
+          @if (slotsLoading) {
+            <div class="text-center py-3" style="color: #6b9e99">
+              <i class="bi bi-hourglass-split me-2"></i>Loading slots…
+            </div>
+          }
+          @if (!slotsLoading && slotsHint) {
+            <div class="alert alert-warning py-2 mb-3" style="font-size: 0.86rem">
+              <i class="bi bi-info-circle me-2"></i>{{ slotsHint }}
+            </div>
+          }
+          @if (!slotsLoading && slots.length > 0) {
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              @for (s of slots; track s) {
+                <button
+                  type="button"
+                  class="slot-btn"
+                  [class.slot-on]="
+                    !s.isBooked && !isPastSlot(s) && selectedSlot === s.time.slice(0, 5)
+                  "
+                  [class.slot-booked]="s.isBooked"
+                  [class.slot-past]="!s.isBooked && isPastSlot(s)"
+                  [disabled]="s.isBooked || isPastSlot(s)"
+                  (click)="selectSlot(s)"
+                >
+                  {{ formatSlot(s.time) }}
+                  <span class="slot-tag">{{
+                    s.isBooked ? 'Booked' : isPastSlot(s) ? 'Passed' : 'Free'
+                  }}</span>
+                </button>
+              }
+            </div>
+          }
+          <div class="d-flex gap-2">
+            <button
+              class="btn-g"
+              style="background: linear-gradient(135deg, #3b82f6, #60a5fa); padding: 9px 22px"
+              [disabled]="saving || !selectedSlot"
+              (click)="book()"
+            >
+              <i class="bi bi-check2 me-1"></i>{{ saving ? 'Booking…' : 'Book' }}
+            </button>
+            <button class="btn-outline-teal" style="padding: 9px 22px" (click)="cancel()">
+              Cancel
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Slot button styles -->
+  <style>
+    .slot-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      border: 1.5px solid #a7f3d0;
+      background: #ecfdf5;
+      color: #065f46;
+      cursor: pointer;
+      transition:
+        background 0.12s,
+        color 0.12s,
+        transform 0.12s;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+      min-width: 90px;
+    }
+    .slot-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #d1fae5;
+    }
+    .slot-btn .slot-tag {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 500;
+      color: #047857;
+      margin-top: 2px;
+    }
+    .slot-on {
+      background: #0f766e !important;
+      color: #fff !important;
+      border-color: #0f766e !important;
+    }
+    .slot-on .slot-tag {
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .slot-booked {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+    .slot-booked .slot-tag {
+      color: #b91c1c;
+    }
+    .slot-past {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+      color: #6b7280;
+      opacity: 0.6;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+    .slot-past .slot-tag {
+      color: #6b7280;
+      text-decoration: none;
+    }
+  </style>
+</app-layout>

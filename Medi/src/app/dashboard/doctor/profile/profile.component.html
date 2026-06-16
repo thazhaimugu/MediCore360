@@ -1,0 +1,262 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="My Profile"
+  profileRoute="/doctor/profile"
+>
+  <!-- ── Hero / identity card ────────────────────────── -->
+  <div class="dp-hero">
+    <div class="dp-hero-bg"></div>
+    <div class="dp-hero-body">
+      <div class="dp-avatar">{{ initials(profile?.name || user?.name) }}</div>
+      <div class="dp-id">
+        <div class="dp-eyebrow">Doctor Profile</div>
+        <h2 class="dp-name">Dr. {{ profile?.name || user?.name || 'Your name' }}</h2>
+        <div class="dp-meta">
+          @if (profile?.specialization && profile?.specialization !== 'Not Specified') {
+            <span class="dp-pill">
+              <i class="bi bi-stethoscope"></i> {{ profile?.specialization }}
+            </span>
+          }
+          @if (!profile?.specialization || profile?.specialization === 'Not Specified') {
+            <span class="dp-pill dp-pill-warn">
+              <i class="bi bi-exclamation-circle"></i> Specialization not set
+            </span>
+          }
+          @if (profile) {
+            <span class="dp-meta-item"> <i class="bi bi-award"></i> {{ experienceLabel() }} </span>
+          }
+          @if (user?.email) {
+            <span class="dp-meta-item"> <i class="bi bi-envelope"></i> {{ user?.email }} </span>
+          }
+        </div>
+      </div>
+      @if (!loading) {
+        <div class="dp-hero-actions">
+          @if (!editing) {
+            <button class="dp-btn-primary" type="button" (click)="startEdit()">
+              <i class="bi" [ngClass]="needsCreate ? 'bi-plus-lg' : 'bi-pencil-square'"></i>
+              {{ needsCreate ? 'Create Profile' : 'Edit Profile' }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Banners -->
+  @if (errorMessage) {
+    <div class="alert alert-danger dp-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success dp-alert">
+      <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+    </div>
+  }
+
+  @if (isStubProfile && !editing && !errorMessage) {
+    <div class="dp-notice">
+      <i class="bi bi-info-circle dp-notice-ic"></i>
+      <div class="dp-notice-body">
+        <div class="dp-notice-title">Your profile is incomplete</div>
+        <div class="dp-notice-sub">
+          Add your specialization, qualifications, and bio so patients and receptionists can find
+          you correctly.
+        </div>
+      </div>
+      <button class="dp-btn-secondary" type="button" (click)="startEdit()">Complete now</button>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="dp-state"><i class="bi bi-hourglass-split me-2"></i> Loading your profile...</div>
+  }
+
+  <!-- ── READ VIEW ───────────────────────────────────── -->
+  @if (!loading && !editing) {
+    <div class="dp-grid">
+      <div class="dp-card dp-card-main">
+        <div class="dp-section">
+          <div class="dp-section-label">SPECIALIZATION</div>
+          <div class="dp-section-value">{{ profile?.specialization || '—' }}</div>
+        </div>
+        <div class="dp-section">
+          <div class="dp-section-label">QUALIFICATIONS</div>
+          @if (profile?.qualifications) {
+            <div class="dp-section-value">{{ profile?.qualifications }}</div>
+          }
+          @if (!profile?.qualifications) {
+            <div class="dp-section-empty">Not set</div>
+          }
+        </div>
+        <div class="dp-section">
+          <div class="dp-section-label">ABOUT</div>
+          @if (profile?.bio) {
+            <div class="dp-section-value">{{ profile?.bio }}</div>
+          }
+          @if (!profile?.bio) {
+            <div class="dp-section-empty">
+              No bio yet — tell patients about your practice and approach.
+            </div>
+          }
+        </div>
+      </div>
+      <div class="dp-card dp-card-side">
+        <div class="dp-section">
+          <div class="dp-section-label">CONTACT</div>
+          @if (profile?.contactInfo) {
+            <div class="dp-section-value">{{ profile?.contactInfo }}</div>
+          }
+          @if (!profile?.contactInfo) {
+            <div class="dp-section-empty">No contact info set.</div>
+          }
+        </div>
+        <div class="dp-section">
+          <div class="dp-section-label">EXPERIENCE</div>
+          <div class="dp-section-value">{{ experienceLabel() }}</div>
+        </div>
+        <div class="dp-section">
+          <div class="dp-section-label">ACCOUNT</div>
+          <div class="dp-section-value">{{ user?.email }}</div>
+          @if (profile?.doctorId) {
+            <div class="dp-section-meta">
+              Doctor ID #{{ profile?.doctorId }} · User #{{ profile?.userId }}
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── EDIT FORM ───────────────────────────────────── -->
+  @if (!loading && editing) {
+    <form class="dp-form" #pForm="ngForm" (ngSubmit)="save(pForm)" autocomplete="off" novalidate>
+      <div class="dp-card dp-card-form">
+        <div class="dp-form-head">
+          <i class="bi bi-pencil-square"></i>
+          <span>{{ needsCreate ? 'Create your profile' : 'Edit profile' }}</span>
+        </div>
+        <div class="dp-form-row">
+          <div class="dp-form-group dp-grow">
+            <label class="dp-label">Display name <span class="dp-req">*</span></label>
+            <input
+              type="text"
+              class="dp-input"
+              maxlength="200"
+              [(ngModel)]="form.name"
+              name="name"
+              placeholder="e.g. Dr. Aisha Khan"
+              required
+            />
+            @if (fieldErrors['name']) {
+              <div class="dp-field-err">{{ fieldErrors['name'] }}</div>
+            }
+          </div>
+          <div class="dp-form-group">
+            <label class="dp-label">Years of experience</label>
+            <input
+              type="number"
+              class="dp-input dp-input-small"
+              min="0"
+              max="60"
+              [(ngModel)]="form.experienceYears"
+              name="experienceYears"
+            />
+            @if (fieldErrors['experienceYears']) {
+              <div class="dp-field-err">{{ fieldErrors['experienceYears'] }}</div>
+            }
+          </div>
+        </div>
+        <div class="dp-form-row">
+          <div class="dp-form-group dp-grow">
+            <label class="dp-label">Specialization <span class="dp-req">*</span></label>
+            <div class="dp-select-wrap">
+              <select
+                class="dp-input dp-select"
+                [(ngModel)]="form.specialization"
+                name="specialization"
+                required
+              >
+                <option value="" disabled>Choose specialization...</option>
+                @for (s of specializationOptions; track s) {
+                  <option [value]="s">{{ s }}</option>
+                }
+              </select>
+              <i class="bi bi-chevron-down dp-select-caret"></i>
+            </div>
+            @if (fieldErrors['specialization']) {
+              <div class="dp-field-err">{{ fieldErrors['specialization'] }}</div>
+            }
+          </div>
+          <div class="dp-form-group dp-grow">
+            <label class="dp-label">Contact info <span class="dp-optional">(optional)</span></label>
+            <input
+              type="text"
+              class="dp-input"
+              maxlength="500"
+              [(ngModel)]="form.contactInfo"
+              name="contactInfo"
+              placeholder="Office phone, clinic address, etc."
+            />
+            @if (fieldErrors['contactInfo']) {
+              <div class="dp-field-err">{{ fieldErrors['contactInfo'] }}</div>
+            }
+          </div>
+        </div>
+        <div class="dp-form-group">
+          <label class="dp-label">Qualifications <span class="dp-optional">(optional)</span></label>
+          <input
+            type="text"
+            class="dp-input"
+            maxlength="500"
+            [(ngModel)]="form.qualifications"
+            name="qualifications"
+            placeholder="e.g. MBBS, MD (Internal Medicine), Fellowship in Cardiology"
+          />
+          @if (fieldErrors['qualifications']) {
+            <div class="dp-field-err">{{ fieldErrors['qualifications'] }}</div>
+          }
+        </div>
+        <div class="dp-form-group">
+          <label class="dp-label"
+            >About / Bio <span class="dp-optional">(optional, 1000 chars max)</span></label
+          >
+          <textarea
+            class="dp-input dp-textarea"
+            rows="5"
+            maxlength="1000"
+            [(ngModel)]="form.bio"
+            name="bio"
+            placeholder="Tell patients about your practice, approach, areas of interest..."
+          ></textarea>
+          <div class="dp-counter">{{ (form.bio || '').length }} / 1000</div>
+          @if (fieldErrors['bio']) {
+            <div class="dp-field-err">{{ fieldErrors['bio'] }}</div>
+          }
+        </div>
+        <div class="dp-form-actions">
+          <button class="dp-btn-primary" type="submit" [disabled]="saving || !hasChanges()">
+            <i class="bi" [ngClass]="saving ? 'bi-hourglass-split' : 'bi-save'"></i>
+            {{ saving ? 'Saving...' : needsCreate ? 'Create profile' : 'Save changes' }}
+          </button>
+          <button class="dp-btn-ghost" type="button" (click)="discard()" [disabled]="saving">
+            Discard
+          </button>
+          @if (!hasChanges() && !needsCreate) {
+            <span class="dp-hint">No changes yet</span>
+          }
+        </div>
+      </div>
+    </form>
+  }
+
+  <!-- ── Change password ── -->
+  <div class="dp-cp-row">
+    <button class="dp-change-pwd" type="button" (click)="changePassword()">
+      <i class="bi bi-key-fill"></i> Change Password
+    </button>
+  </div>
+</app-layout>

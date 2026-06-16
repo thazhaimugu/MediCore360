@@ -1,0 +1,139 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="View Complaint"
+  profileRoute="/doctor/profile"
+>
+  <!-- Header -->
+  <div class="cv-header">
+    <div>
+      <h2 class="cv-title">Patient Complaint</h2>
+      @if (!loading && patientName) {
+        <p class="cv-meta">
+          From <span class="cv-meta-strong">{{ patientName }}</span>
+          @if (submittedAt) {
+            &mdash; {{ submittedAt | date: 'dd MMM yyyy' }}
+          }
+        </p>
+      }
+    </div>
+    <button class="cv-btn-back" type="button" (click)="back()">
+      <i class="bi bi-arrow-left"></i> Back
+    </button>
+  </div>
+
+  <!-- Banners -->
+  @if (errorMsg) {
+    <div class="alert alert-danger cv-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+  @if (successMsg) {
+    <div class="alert alert-success cv-alert">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+
+  @if (loading) {
+    <div class="cv-state"><i class="bi bi-hourglass-split me-2"></i> Loading complaint...</div>
+  }
+
+  @if (!loading && request) {
+    <div class="cv-grid">
+      <!-- ── Left column ─────────────────────────────────────── -->
+      <div class="cv-col-main">
+        <!-- Patient's problem -->
+        <div class="cv-card">
+          <div class="cv-card-label">PATIENT'S PROBLEM</div>
+          <h3 class="cv-card-title">{{ problemTitle }}</h3>
+          @if (problemDetails) {
+            <p class="cv-card-body">{{ problemDetails }}</p>
+          }
+          @if (submittedAt) {
+            <div class="cv-card-foot">
+              <i class="bi bi-clock"></i>
+              Submitted {{ submittedAt | date: 'dd MMM yyyy, hh:mm a' }}
+            </div>
+          }
+        </div>
+        <!-- Previous response -->
+        @if (previousResponse) {
+          <div class="cv-card cv-card-reply">
+            <div class="cv-card-label">PREVIOUS RESPONSE</div>
+            <p class="cv-card-body cv-card-body-reply">{{ previousResponse }}</p>
+            <div class="cv-card-foot">
+              <i class="bi bi-reply-fill"></i>
+              By you
+            </div>
+          </div>
+        }
+      </div>
+      <!-- ── Right column ────────────────────────────────────── -->
+      <div class="cv-col-side">
+        <!-- Respond form -->
+        <div class="cv-card cv-card-form">
+          <div class="cv-card-label">RESPOND TO PATIENT</div>
+          <form
+            #respondForm="ngForm"
+            (ngSubmit)="submit(respondForm)"
+            autocomplete="off"
+            novalidate
+          >
+            <label class="cv-label" for="cv-response">Your Response</label>
+            <textarea
+              id="cv-response"
+              class="cv-input cv-textarea"
+              rows="5"
+              placeholder="Type your reply to the patient..."
+              [(ngModel)]="response"
+              name="response"
+              required
+              minlength="4"
+              #responseCtrl="ngModel"
+            ></textarea>
+            @if (responseCtrl.invalid && (responseCtrl.touched || respondForm.submitted)) {
+              <div class="cv-field-err">
+                @if (responseCtrl.errors?.['required']) {
+                  <span>Please write a response before sending.</span>
+                }
+                @if (responseCtrl.errors?.['minlength']) {
+                  <span>Add at least a few words so the patient can understand.</span>
+                }
+              </div>
+            }
+            <label class="cv-label cv-label-mt" for="cv-status">Update Status</label>
+            <div class="cv-select-wrap">
+              <select id="cv-status" class="cv-input cv-select" [(ngModel)]="status" name="status">
+                <option value="Reviewed">Reviewed &mdash; needs follow up</option>
+                <option value="Resolved">Resolved &mdash; case closed</option>
+              </select>
+              <i class="bi bi-chevron-down cv-select-caret"></i>
+            </div>
+            <button class="cv-btn-submit" type="submit" [disabled]="submitting">
+              <i class="bi" [ngClass]="submitting ? 'bi-hourglass-split' : 'bi-reply-fill'"></i>
+              <span>{{ submitting ? 'Sending...' : 'Send Response' }}</span>
+            </button>
+          </form>
+        </div>
+        <!-- Patient info -->
+        <div class="cv-card cv-card-info">
+          <div class="cv-card-label">PATIENT INFO</div>
+          <div class="cv-info-row">
+            <span class="cv-info-key">Name</span>
+            <span class="cv-info-val">{{ patientName || '—' }}</span>
+          </div>
+          @if (request) {
+            <div class="cv-info-row">
+              <span class="cv-info-key">Patient ID</span>
+              <span class="cv-info-val">#{{ request.patientId }}</span>
+            </div>
+          }
+          <div class="cv-info-row">
+            <span class="cv-info-key">Status</span>
+            <span class="cv-pill" [attr.data-tone]="statusTone">{{ statusLabel }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</app-layout>

@@ -1,0 +1,174 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Compliance Officer"
+  pageTitle="Patient Feedback"
+  profileRoute="/compliance/profile"
+>
+  <p class="page-s">
+    Review user complaints and feedback. Marking a feedback as reviewed records a permanent
+    audit-log entry.
+  </p>
+
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Filter tabs + search -->
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div class="d-flex gap-2 flex-wrap">
+      @for (f of filters; track f) {
+        <button
+          class="btn-tab"
+          [class.btn-tab-on]="activeFilter === f.key"
+          (click)="setFilter(f.key)"
+        >
+          {{ f.label }} <span class="badge-count">{{ counts()[f.key] }}</span>
+        </button>
+      }
+    </div>
+    <div class="input-group input-group-sm" style="width: 280px">
+      <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Search patient or text…"
+        [(ngModel)]="search"
+        (ngModelChange)="applyFilter()"
+      />
+    </div>
+  </div>
+
+  <!-- Loading / empty -->
+  @if (loading) {
+    <div class="card">
+      <div class="card-body text-center" style="padding: 60px 24px; color: #6b9e99">
+        <i class="bi bi-hourglass-split me-2"></i>Loading feedback…
+      </div>
+    </div>
+  }
+
+  @if (!loading && rows.length === 0) {
+    <div class="card">
+      <div class="card-body text-center" style="padding: 60px 24px">
+        <div class="fb-empty"><i class="bi bi-inbox"></i></div>
+        <div class="fb-empty-title">No feedback matches your filters</div>
+        <div class="stat-l mt-1">Try changing the filter or clearing your search.</div>
+      </div>
+    </div>
+  }
+
+  <!-- List -->
+  @if (!loading && rows.length > 0) {
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-chat-square-text me-2"></i>Patient Feedback</span>
+        <span class="stat-l">{{ rows.length }} entries</span>
+      </div>
+      <div class="card-body p-0">
+        <ul class="fb-list">
+          @for (r of rows; track r) {
+            <li (click)="open(r)">
+              <div class="fb-head">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="av-sm">{{ (r.patientName || '?').charAt(0).toUpperCase() }}</div>
+                  <div>
+                    <div class="fb-patient">{{ r.patientName }}</div>
+                    <div class="cell-meta">
+                      <i class="bi bi-clock me-1"></i
+                      >{{ r.createdAtUtc | date: 'dd MMM yyyy, HH:mm' }}
+                      @if (r.categoryLabel) {
+                        <span class="ms-2">
+                          <i class="bi bi-tag me-1"></i>{{ r.categoryLabel }}
+                        </span>
+                      }
+                      @if (r.rating > 0) {
+                        <span class="ms-2" style="color: #f59e0b">
+                          @for (s of starsArray(r.rating); track s) {
+                            <i class="bi bi-star-fill"></i>
+                          }
+                          <span style="color: #475569; margin-left: 4px">{{ r.rating }}/5</span>
+                        </span>
+                      }
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="pill" [class]="r.statusClass">{{ r.statusLabel }}</span>
+                </div>
+              </div>
+              <div class="fb-body cell-clip-2">{{ r.messageBody }}</div>
+              @if (r.doctorNotes) {
+                <div class="fb-resp">
+                  <i class="bi bi-reply-fill me-1"></i><strong>Doctor:</strong> {{ r.doctorNotes }}
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+
+  <!-- Detail drawer -->
+  @if (selected) {
+    <div class="fb-drawer" (click)="close()">
+      <div class="fb-drawer-panel" (click)="$event.stopPropagation()">
+        <div class="fb-drawer-head">
+          <div>
+            <div class="fb-drawer-title">Feedback #{{ selected.patientRequestId }}</div>
+            <div class="cell-meta">{{ selected.createdAtUtc | date: 'dd MMM yyyy, HH:mm' }}</div>
+          </div>
+          <button class="btn-close-x" (click)="close()" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="fb-drawer-body">
+          <div class="irow">
+            <span class="ilbl">Patient</span><span>{{ selected.patientName }}</span>
+          </div>
+          <div class="irow">
+            <span class="ilbl">Category</span><span>{{ selected.categoryLabel || '—' }}</span>
+          </div>
+          @if (selected.rating > 0) {
+            <div class="irow">
+              <span class="ilbl">Rating</span>
+              <span style="color: #f59e0b">
+                @for (s of starsArray(selected.rating); track s) {
+                  <i class="bi bi-star-fill"></i>
+                }
+                <span style="color: #475569; margin-left: 6px">{{ selected.rating }}/5</span>
+              </span>
+            </div>
+          }
+          <div class="irow">
+            <span class="ilbl">Status</span
+            ><span class="pill" [class]="selected.statusClass">{{ selected.statusLabel }}</span>
+          </div>
+          <div class="fb-section-title">Patient's Message</div>
+          <div class="fb-desc">{{ selected.messageBody }}</div>
+          @if (selected.receptionistNotes) {
+            <div class="fb-section-title">Receptionist Notes</div>
+            <div class="fb-desc">{{ selected.receptionistNotes }}</div>
+          }
+          @if (selected.doctorNotes) {
+            <div class="fb-section-title">Doctor Response</div>
+            <div class="fb-desc">{{ selected.doctorNotes }}</div>
+          }
+        </div>
+        <div class="fb-drawer-foot">
+          <button class="btn-outline-teal" (click)="close()">Close</button>
+          <button class="btn-g" (click)="markReviewed(selected)">
+            <i class="bi bi-shield-check me-1"></i>Mark Reviewed by Compliance
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</app-layout>

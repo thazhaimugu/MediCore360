@@ -1,0 +1,157 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Receptionist"
+  pageTitle="Payments"
+  profileRoute="/receptionist/profile"
+>
+  <p class="page-s">Record payments and process refunds.</p>
+
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <div class="card mb-3">
+    <div class="card-body d-flex justify-content-end">
+      <button class="btn-g" style="padding: 9px 18px" (click)="openForm()">
+        <i class="bi bi-plus-lg me-1"></i>Record Payment
+      </button>
+    </div>
+  </div>
+
+  @if (showForm) {
+    <div class="card mb-3">
+      <div class="card-header">
+        <i class="bi bi-credit-card me-2" style="color: #0f766e"></i>Record Payment
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Invoice *</label>
+            <select
+              class="form-select"
+              [(ngModel)]="invoiceId"
+              (ngModelChange)="onInvoiceChange($event)"
+            >
+              <option [ngValue]="null" disabled>Select invoice...</option>
+              @for (i of unpaidInvoices; track i) {
+                <option [ngValue]="i.invoiceId">
+                  {{ i.invoiceId }} — ₹{{
+                    remainingBalance(i.invoiceId) | number: '1.2-2'
+                  }}
+                  remaining
+                </option>
+              }
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Amount *</label>
+            <input type="number" class="form-control" step="0.01" min="0" [(ngModel)]="amount" />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Date *</label>
+            <input type="date" class="form-control" [(ngModel)]="date" />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Method *</label>
+            <select class="form-select" [(ngModel)]="method">
+              @for (m of methods; track m) {
+                <option [value]="m">{{ m }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-1 d-flex align-items-end">
+            <button class="btn-g" [disabled]="saving" (click)="record()">
+              {{ saving ? '...' : 'Save' }}
+            </button>
+          </div>
+        </div>
+        <div class="mt-2">
+          <button
+            class="btn-outline-teal"
+            style="padding: 5px 14px; font-size: 0.82rem"
+            (click)="closeForm()"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-credit-card me-2" style="color: #0f766e"></i>Payments</span>
+      <span class="pill pill-d">{{ rows.length }} result(s)</span>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="p-4 text-center" style="color: #6b9e99">
+          <i class="bi bi-hourglass-split me-2"></i>Loading...
+        </div>
+      }
+      @if (!loading) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows; track r) {
+              <tr>
+                <td>{{ r.invoiceId }}</td>
+                <td>₹{{ r.amount | number: '1.2-2' }}</td>
+                <td style="color: #6b9e99">{{ r.date | date: 'dd MMM yyyy' }}</td>
+                <td>{{ r.method }}</td>
+                <td>
+                  <span class="pill" [class]="r.statusClass">{{ r.status }}</span>
+                  @if (r.refundReason) {
+                    <div style="font-size: 0.74rem; color: #6b9e99; margin-top: 2px">
+                      {{ r.refundReason }}
+                    </div>
+                  }
+                </td>
+                <td>
+                  @if (r.status === 'Completed') {
+                    <button
+                      class="btn-outline-teal"
+                      style="
+                        padding: 4px 10px;
+                        font-size: 0.78rem;
+                        color: #b45309;
+                        border-color: #fde68a;
+                      "
+                      (click)="refund(r)"
+                      title="Refund payment"
+                    >
+                      <i class="bi bi-arrow-counterclockwise"></i> Refund
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+            @if (rows.length === 0) {
+              <tr>
+                <td colspan="6" class="text-center py-4" style="color: #6b9e99">
+                  No payments recorded.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</app-layout>

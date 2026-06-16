@@ -1,0 +1,188 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Administrator"
+  pageTitle="Admin Dashboard"
+  profileRoute="/admin/profile"
+>
+  <p class="page-s">System-wide overview — MediCore360</p>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- ── Stats ─────────────────────────────────────────────── -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat">
+        <div class="stat-n" style="color: #dc2626">
+          @if (!loading) {
+            <span>{{ pendingApprovals }}</span>
+          }
+          @if (loading) {
+            <i class="bi bi-hourglass-split" style="font-size: 1.2rem; color: #6b9e99"></i>
+          }
+        </div>
+        <div class="stat-l"><i class="bi bi-person-check me-1"></i>Pending Approvals</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat">
+        <div class="stat-n" style="color: #1e2d45">
+          @if (!loading) {
+            <span>{{ doctorCount }}</span>
+          }
+          @if (loading) {
+            <i class="bi bi-hourglass-split" style="font-size: 1.2rem; color: #6b9e99"></i>
+          }
+        </div>
+        <div class="stat-l"><i class="bi bi-person-badge me-1"></i>Active Doctors</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat">
+        <div class="stat-n" style="color: #6d28d9">
+          @if (!loading) {
+            <span>{{ nurseCount }}</span>
+          }
+          @if (loading) {
+            <i class="bi bi-hourglass-split" style="font-size: 1.2rem; color: #6b9e99"></i>
+          }
+        </div>
+        <div class="stat-l"><i class="bi bi-heart-pulse me-1"></i>Active Nurses</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat">
+        <div class="stat-n" style="color: #0369a1">
+          @if (!loading) {
+            <span>{{ receptionistCount }}</span>
+          }
+          @if (loading) {
+            <i class="bi bi-hourglass-split" style="font-size: 1.2rem; color: #6b9e99"></i>
+          }
+        </div>
+        <div class="stat-l"><i class="bi bi-headset me-1"></i>Receptionists</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Pending Approvals table ───────────────────────────── -->
+  <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>
+        <i class="bi bi-person-check me-2" style="color: #dc2626"></i>Pending Approvals
+        @if (pendingApprovals > 0) {
+          <span class="pill pill-x ms-2">{{ pendingApprovals }} waiting</span>
+        }
+      </span>
+      <button
+        class="btn-outline-teal"
+        style="font-size: 0.76rem; padding: 4px 12px"
+        (click)="go('/admin/pending-approvals')"
+      >
+        View All
+      </button>
+    </div>
+
+    @if (approveMsg) {
+      <div
+        class="alert mx-3 mt-2 py-2 px-3 fs-sm mb-0"
+        [class.alert-success]="approveMsg.startsWith('✓')"
+        [class.alert-danger]="approveMsg.startsWith('✗')"
+      >
+        {{ approveMsg }}
+      </div>
+    }
+
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="text-center py-4" style="color: #6b9e99">
+          <i class="bi bi-hourglass-split me-2"></i>Loading...
+        </div>
+      }
+      @if (!loading && pendingUsers.length === 0) {
+        <div class="text-center py-4" style="color: #6b9e99">
+          <i class="bi bi-check-circle me-2" style="color: #166534"></i>No pending approvals — all
+          clear.
+        </div>
+      }
+      @if (!loading && pendingUsers.length > 0) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of pendingUsers; track u) {
+              <tr>
+                <td class="fw-med">{{ u.name }}</td>
+                <td class="t-slate fs-sm">{{ u.email }}</td>
+                <td>
+                  <span class="pill" [class]="rolePill(u.role)">{{ u.role }}</span>
+                </td>
+                <td>
+                  <div class="d-flex gap-2">
+                    <button
+                      class="btn-g"
+                      style="padding: 4px 14px; font-size: 0.81rem"
+                      (click)="approve(u)"
+                    >
+                      <i class="bi bi-check-lg me-1"></i>Approve
+                    </button>
+                    <button
+                      class="btn-danger-sm"
+                      (click)="deleteRequest(u)"
+                    >
+                      <i class="bi bi-x-lg me-1"></i>Reject
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <!-- ── Quick actions ─────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-body">
+      <div
+        class="stat-l mb-2"
+        style="text-transform: uppercase; letter-spacing: 1px; font-weight: 700"
+      >
+        Quick Actions
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button
+          class="btn-g"
+          style="font-size: 0.85rem; padding: 7px 16px"
+          (click)="go('/admin/pending-approvals')"
+        >
+          <i class="bi bi-person-check me-1"></i>Approve Staff
+        </button>
+        <button
+          class="btn-outline-teal"
+          style="color: #1e2d45; border-color: #cbd5e1"
+          (click)="go('/admin/audit-log')"
+        >
+          <i class="bi bi-shield-check me-1"></i>Audit Log
+        </button>
+        <button
+          class="btn-outline-teal"
+          style="color: #166534; border-color: #bbf7d0"
+          (click)="go('/admin/analytics')"
+        >
+          <i class="bi bi-bar-chart-line me-1"></i>Analytics
+        </button>
+      </div>
+    </div>
+  </div>
+</app-layout>

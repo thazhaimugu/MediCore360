@@ -1,0 +1,111 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="My Prescriptions"
+  profileRoute="/patient/profile"
+>
+  <!-- ── Hero card ── -->
+  <div class="rx-hero">
+    <div class="rx-hero-left">
+      <div class="rx-hero-ic"><i class="bi bi-capsule"></i></div>
+      <div>
+        <h2 class="rx-hero-title">My Prescriptions</h2>
+        <p class="rx-hero-sub">Medications prescribed to you by your doctor</p>
+      </div>
+    </div>
+    @if (!loading && allRows.length > 0) {
+      <div class="rx-hero-stats">
+        <div class="rx-stat">
+          <div class="rx-stat-num">{{ summary.active }}</div>
+          <div class="rx-stat-lbl">Active</div>
+        </div>
+        <div class="rx-stat">
+          <div class="rx-stat-num">{{ summary.total }}</div>
+          <div class="rx-stat-lbl">Total</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Banner -->
+  @if (errorMessage) {
+    <div class="alert alert-danger rx-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="rx-state"><i class="bi bi-hourglass-split"></i> Loading your prescriptions...</div>
+  }
+
+  <!-- Filters -->
+  @if (!loading && allRows.length > 0) {
+    <div class="rx-filters">
+      @for (f of filters; track f.key) {
+        <button
+          type="button"
+          class="rx-chip"
+          [class.active]="activeFilter === f.key"
+          (click)="setFilter(f.key)"
+        >
+          {{ f.label }}
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Empty -->
+  @if (!loading && !errorMessage && allRows.length === 0) {
+    <div class="rx-state rx-empty">
+      <i class="bi bi-capsule"></i>
+      <div class="rx-empty-title">No prescriptions yet</div>
+      <div class="rx-empty-sub">
+        When your doctor prescribes medication, it will appear here with dosage and instructions.
+      </div>
+    </div>
+  }
+
+  <!-- Filtered-empty -->
+  @if (!loading && allRows.length > 0 && rows.length === 0) {
+    <div class="rx-state rx-empty">
+      <i class="bi bi-funnel"></i>
+      <div class="rx-empty-title">No prescriptions match this filter</div>
+      <div class="rx-empty-sub">Try a different status above.</div>
+    </div>
+  }
+
+  <!-- Prescription list -->
+  @if (!loading && rows.length > 0) {
+    <div class="rx-list">
+      @for (r of rows; track r.prescriptionId) {
+        <div class="rx-card" [attr.data-tone]="r.statusTone">
+          <div class="rx-date">
+            <div class="rx-day">{{ r.date | date: 'dd' }}</div>
+            <div class="rx-month">{{ r.date | date: 'MMM' }}</div>
+          </div>
+          <div class="rx-body">
+            <div class="rx-med">
+              <i class="bi bi-capsule"></i>
+              <span class="rx-med-name">{{ r.medication }}</span>
+            </div>
+            <div class="rx-dosage">{{ r.dosage }}</div>
+            <div class="rx-meta">
+              <span class="rx-meta-item">
+                <i class="bi bi-person-badge"></i>
+                Dr. {{ r.doctorName }}
+              </span>
+              <span class="rx-meta-item">
+                <i class="bi bi-calendar3"></i>
+                {{ r.date | date: 'dd MMM yyyy' }}
+              </span>
+            </div>
+          </div>
+          <span class="rx-status" [attr.data-tone]="r.statusTone">
+            {{ r.statusLabel }}
+          </span>
+        </div>
+      }
+    </div>
+  }
+</app-layout>

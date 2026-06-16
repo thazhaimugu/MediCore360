@@ -1,0 +1,311 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="My Profile"
+  profileRoute="/patient/profile"
+>
+  <!-- Anchor target for scroll-to-top on save/error -->
+  <div #pageTop></div>
+
+  <!-- Page header: subtitle + Edit/Cancel button -->
+  <div class="profile-header">
+    <p class="profile-subtitle">Your registered personal and clinical information.</p>
+    @if (!editing) {
+      <button class="btn-edit-profile" (click)="startEdit()">
+        <i class="bi bi-pencil"></i> Edit Profile
+      </button>
+    }
+    @if (editing) {
+      <button class="btn-cancel-edit" (click)="cancelEdit()" [disabled]="saving">
+        <i class="bi bi-x-lg"></i> Cancel
+      </button>
+    }
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success profile-alert">
+      <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+    </div>
+  }
+  @if (warningMessage) {
+    <div class="alert alert-warning profile-alert">
+      <i class="bi bi-info-circle me-2"></i>{{ warningMessage }}
+    </div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-danger profile-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+  }
+
+  <!-- Brief chip shown after Discard, auto-clears -->
+  @if (discardedFlash) {
+    <div class="discard-flash"><i class="bi bi-arrow-counterclockwise"></i> Changes discarded.</div>
+  }
+
+  <div class="profile-grid">
+    <!-- ── Identity card ── -->
+    <div class="p-card p-card-identity">
+      <div class="identity-avatar">{{ initial }}</div>
+      <div class="identity-name">{{ profile?.name ?? user?.name }}</div>
+      <div class="identity-sub">Patient #{{ user?.userId }}</div>
+      <div class="identity-divider"></div>
+      @if (user?.createdAt) {
+        <div class="identity-reg">
+          <i class="bi bi-calendar2-check"></i>
+          Registered {{ user?.createdAt | date: 'dd MMM yyyy' }}
+        </div>
+      }
+    </div>
+
+    <!-- ── Contact Information ── -->
+    <div class="p-card">
+      <div class="p-card-head">
+        <span class="p-card-ic p-card-ic-blue"><i class="bi bi-person-rolodex"></i></span>
+        <h3>Contact Information</h3>
+      </div>
+
+      <!-- View mode -->
+      @if (!editing) {
+        <div class="p-rows">
+          <div class="p-row">
+            <span class="p-row-lbl"><i class="bi bi-telephone"></i> Phone</span>
+            <span class="p-row-val">{{ displayPhone }}</span>
+          </div>
+          <div class="p-row">
+            <span class="p-row-lbl"><i class="bi bi-envelope"></i> Email</span>
+            <span class="p-row-val">{{ show(user?.email) }}</span>
+          </div>
+          <div class="p-row">
+            <span class="p-row-lbl"><i class="bi bi-geo-alt"></i> Address</span>
+            <span class="p-row-val">{{ displayAddress }}</span>
+          </div>
+          <div class="p-row">
+            <span class="p-row-lbl"><i class="bi bi-person-exclamation"></i> Emergency</span>
+            <span class="p-row-val">{{ displayEmergency }}</span>
+          </div>
+        </div>
+      }
+
+      <!-- Edit mode -->
+      @if (editing) {
+        <div class="p-edit">
+          <div class="p-edit-field">
+            <label class="p-edit-lbl"><i class="bi bi-person"></i> Full Name</label>
+            <input
+              type="text"
+              class="p-edit-input"
+              [class.p-edit-input-invalid]="fieldErrors.name"
+              [(ngModel)]="form.name"
+              name="fullName"
+              maxlength="200"
+              placeholder="Your full name"
+            />
+            @if (fieldErrors.name) {
+              <div class="p-edit-error">{{ fieldErrors.name }}</div>
+            }
+            @if (!fieldErrors.name) {
+              <div class="p-edit-hint">This name is shown to doctors and the receptionist.</div>
+            }
+          </div>
+          <div class="p-edit-row">
+            <div class="p-edit-field">
+              <label class="p-edit-lbl"><i class="bi bi-telephone"></i> Phone Number</label>
+              <input
+                type="tel"
+                class="p-edit-input"
+                [class.p-edit-input-invalid]="fieldErrors.phone"
+                [(ngModel)]="form.phone"
+                name="phone"
+                maxlength="10"
+                inputmode="numeric"
+                placeholder="e.g. 9876543210"
+              />
+              @if (fieldErrors.phone) {
+                <div class="p-edit-error">{{ fieldErrors.phone }}</div>
+              }
+              @if (!fieldErrors.phone) {
+                <div class="p-edit-hint">10-digit mobile number</div>
+              }
+            </div>
+            <div class="p-edit-field">
+              <label class="p-edit-lbl"><i class="bi bi-envelope"></i> Email Address</label>
+              <input
+                type="email"
+                class="p-edit-input p-edit-input-readonly"
+                [value]="user?.email ?? ''"
+                readonly
+              />
+              <div class="p-edit-hint">
+                Email is managed by your account and cannot be changed here.
+              </div>
+            </div>
+          </div>
+          <div class="p-edit-field">
+            <label class="p-edit-lbl"><i class="bi bi-geo-alt"></i> Home Address</label>
+            <textarea
+              class="p-edit-input p-edit-textarea"
+              rows="2"
+              [(ngModel)]="form.homeAddress"
+              name="homeAddress"
+              maxlength="500"
+              placeholder="Street, City, State..."
+            ></textarea>
+          </div>
+          <div class="p-edit-field">
+            <label class="p-edit-lbl"
+              ><i class="bi bi-person-exclamation"></i> Emergency Contact</label
+            >
+            <input
+              type="text"
+              class="p-edit-input"
+              [(ngModel)]="form.emergencyContact"
+              name="emergencyContact"
+              maxlength="200"
+              placeholder="e.g. Jane Doe — 9876543211"
+            />
+            <div class="p-edit-hint">
+              Include the name and phone number of your emergency contact person.
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Personal Info ── -->
+    <div class="p-card">
+      <div class="p-card-head">
+        <span class="p-card-ic p-card-ic-teal"><i class="bi bi-clipboard2-pulse"></i></span>
+        <h3>Personal Info</h3>
+      </div>
+
+      <!-- View mode -->
+      @if (!editing) {
+        <div class="p-rows">
+          <div class="p-row">
+            <span class="p-row-lbl">Date of Birth</span>
+            <span class="p-row-val">{{
+              displayDob ? (displayDob | date: 'dd MMM yyyy') : '—'
+            }}</span>
+          </div>
+          <div class="p-row">
+            <span class="p-row-lbl">Gender</span>
+            <span class="p-row-val">{{ displayGender }}</span>
+          </div>
+          <div class="p-row">
+            <span class="p-row-lbl">Blood Group</span>
+            <span class="p-row-val">{{ displayBlood }}</span>
+          </div>
+        </div>
+      }
+
+      <!-- Edit mode -->
+      @if (editing) {
+        <div class="p-edit">
+          <div class="p-edit-field">
+            <label class="p-edit-lbl">Date of Birth</label>
+            <input
+              type="date"
+              class="p-edit-input"
+              [class.p-edit-input-invalid]="fieldErrors.dateOfBirth"
+              [(ngModel)]="form.dateOfBirth"
+              name="dateOfBirth"
+              [max]="today"
+            />
+            @if (fieldErrors.dateOfBirth) {
+              <div class="p-edit-error">{{ fieldErrors.dateOfBirth }}</div>
+            }
+          </div>
+          <div class="p-edit-field">
+            <label class="p-edit-lbl">Gender</label>
+            <select class="p-edit-input" [(ngModel)]="form.gender" name="gender">
+              <option value="">—</option>
+              @for (g of genderOptions; track g) {
+                <option [value]="g">{{ g }}</option>
+              }
+            </select>
+          </div>
+          <div class="p-edit-field">
+            <label class="p-edit-lbl">Blood Group</label>
+            <select class="p-edit-input" [(ngModel)]="form.bloodGroup" name="bloodGroup">
+              <option value="">—</option>
+              @for (b of bloodGroupOptions; track b) {
+                <option [value]="b">{{ b }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Medical History ── -->
+    <div class="p-card">
+      <div class="p-card-head">
+        <span class="p-card-ic p-card-ic-red"><i class="bi bi-journal-medical"></i></span>
+        <h3>Medical History</h3>
+      </div>
+
+      <!-- View mode -->
+      @if (!editing) {
+        @if (profile?.medicalHistory) {
+          <div class="mh-text">{{ profile?.medicalHistory }}</div>
+        }
+        @if (!profile?.medicalHistory) {
+          <div class="mh-empty">
+            <i class="bi bi-journal-medical"></i>
+            <div>No medical history on record yet.</div>
+          </div>
+        }
+      }
+
+      <!-- Edit mode -->
+      @if (editing) {
+        <div class="p-edit">
+          <textarea
+            class="p-edit-input p-edit-textarea"
+            rows="6"
+            [(ngModel)]="form.medicalHistory"
+            name="medicalHistory"
+            maxlength="2000"
+            placeholder="Past conditions, surgeries, allergies, family history, regular medications..."
+          ></textarea>
+          <div class="p-edit-hint">
+            Information you enter here is self-reported. Your doctor will verify it at your next
+            visit.
+          </div>
+        </div>
+      }
+    </div>
+
+  </div>
+
+  <!-- Save / Discard footer (edit mode only) -->
+  @if (editing) {
+    <div class="p-save-footer">
+      <button
+        class="btn-save"
+        (click)="save()"
+        [disabled]="!canSave"
+        [title]="!hasChanges ? 'No changes to save' : saving ? 'Saving...' : 'Save your changes'"
+      >
+        <i class="bi" [ngClass]="saving ? 'bi-hourglass-split' : 'bi-check-lg'"></i>
+        <span>{{ saving ? 'Saving...' : 'Save Changes' }}</span>
+      </button>
+      <button
+        class="btn-discard"
+        (click)="discardChanges()"
+        [disabled]="!hasChanges || saving"
+        [title]="!hasChanges ? 'Nothing to discard' : 'Revert to last saved values'"
+      >
+        <i class="bi bi-arrow-counterclockwise"></i> Discard
+      </button>
+    </div>
+  }
+
+  <!-- ── Change password ── -->
+  <div class="pp-cp-row">
+    <button class="pp-change-pwd" type="button" (click)="changePassword()">
+      <i class="bi bi-key-fill"></i> Change Password
+    </button>
+  </div>
+</app-layout>

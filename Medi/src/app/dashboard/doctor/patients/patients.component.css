@@ -1,0 +1,135 @@
+/* ── Filter tabs (matches the My Appointments style) ── */
+.filter-btn {
+  background: #fff;
+  border: 1.5px solid #d1fae5;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #0d4a45;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-btn:hover { background: #f0fdfa; border-color: #0f766e; }
+.filter-on {
+  background: #0f766e !important;
+  color: #fff !important;
+  border-color: #0f766e !important;
+}
+
+.filter-count {
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.filter-on .filter-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+/* ── Card list ── */
+.patient-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.patient-card {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f0fdf9;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.patient-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.1);
+  border-color: #ccfbf1;
+}
+
+/* Left avatar block (mirrors the date block on appointments) */
+.pcard-avatar {
+  text-align: center;
+}
+.pcard-initials {
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0f766e, #14b8a6);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 4px;
+}
+.pcard-sub {
+  font-size: 0.78rem;
+  color: #6b9e99;
+}
+
+/* Middle column */
+.pcard-body { min-width: 0; }
+.pcard-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #0d4a45;
+  margin-bottom: 4px;
+}
+.pcard-meta {
+  display: flex; flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.84rem;
+  color: #475569;
+}
+.pcard-meta i { color: #6b9e99; margin-right: 4px; }
+.pcard-condition {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  background: #fef9c3;
+  border-left: 3px solid #ca8a04;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  color: #713f12;
+  max-width: 100%;
+}
+
+/* Right column (status + tags) */
+.pcard-status {
+  display: flex; flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 160px;
+}
+.visit-pill {
+  background: #fef9c3;
+  color: #854d0e;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pcard-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.tag {
+  display: inline-flex; align-items: center;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.tag-amber  { background: #fef3c7; color: #854d0e; }
+.tag-violet { background: #ede9fe; color: #5b21b6; }
+
+@media (max-width: 720px) {
+  .patient-card { grid-template-columns: 70px 1fr; }
+  .pcard-status { grid-column: 1 / -1; align-items: flex-start; min-width: 0; }
+}

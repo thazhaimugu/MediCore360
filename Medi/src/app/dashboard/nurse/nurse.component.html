@@ -1,0 +1,116 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Nurse"
+  pageTitle="Nurse Dashboard"
+  profileRoute="/nurse/profile"
+>
+  <!-- Hero -->
+  <div class="hero mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <div class="hero-eyebrow">Nurse Console</div>
+        <h2 class="hero-title">Welcome, {{ user?.name || 'Nurse' }}</h2>
+        <div class="hero-meta">
+          <i class="bi bi-people me-1"></i>{{ totalPatients }} patients in registry
+          <span class="dot">·</span>
+          <i class="bi bi-clipboard2-heart me-1"></i>{{ activePlans }} active {{ activePlans === 1 ? 'plan' : 'plans' }}
+        </div>
+      </div>
+      <div class="hero-ic"><i class="bi bi-clipboard2-heart"></i></div>
+    </div>
+  </div>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Three KPI tiles -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="kpi" (click)="go('/nurse/patients')">
+        <div class="kpi-ic" style="background: #dbeafe; color: #1d4ed8">
+          <i class="bi bi-people"></i>
+        </div>
+        <div>
+          <div class="kpi-n">{{ totalPatients }}</div>
+          <div class="kpi-l">Total Patients</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="kpi" (click)="go('/nurse/care-plans')">
+        <div class="kpi-ic" style="background: #ccfbf1; color: #0f766e">
+          <i class="bi bi-clipboard2-heart"></i>
+        </div>
+        <div>
+          <div class="kpi-n">{{ activePlans }}</div>
+          <div class="kpi-l">Active Care Plans</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="kpi" (click)="go('/nurse/care-plans')">
+        <div class="kpi-ic" style="background: #fef3c7; color: #b45309">
+          <i class="bi bi-capsule"></i>
+        </div>
+        <div>
+          <div class="kpi-n">{{ activeMeds }}</div>
+          <div class="kpi-l">Active Medications</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent patients -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-people me-2"></i>Recent Patients</span>
+      <a class="card-link" (click)="go('/nurse/patients')"
+        >View all <i class="bi bi-arrow-right"></i
+      ></a>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="text-center py-4 stat-l">
+          <i class="bi bi-hourglass-split me-2"></i>Loading…
+        </div>
+      }
+      @if (!loading && recentPatients.length === 0) {
+        <div class="text-center py-4 stat-l">No patients in the registry yet.</div>
+      }
+      @if (!loading && recentPatients.length > 0) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Gender</th>
+              <th>Blood Group</th>
+              <th>DOB</th>
+              <th>Contact</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of recentPatients; track p) {
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="av-sm">{{ initials(p.name) }}</div>
+                    <span class="fw-semibold">{{ p.name }}</span>
+                  </div>
+                </td>
+                <td>{{ p.gender || '—' }}</td>
+                <td>
+                  <span class="pill pill-x">{{ p.bloodGroup || '—' }}</span>
+                </td>
+                <td class="cell-meta">{{ p.dob | date: 'dd MMM yyyy' }}</td>
+                <td class="cell-meta">{{ p.phone || p.contactInfo || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</app-layout>

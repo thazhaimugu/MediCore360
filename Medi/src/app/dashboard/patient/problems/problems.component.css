@@ -1,0 +1,157 @@
+/* ── Page header ────────────────────────────────────── */
+.prob-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.prob-subtitle {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  margin: 0;
+}
+.btn-report {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 22px;
+  background: linear-gradient(135deg, #0f766e 0%, #0d4a45 100%);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(15,118,110,.2);
+  transition: opacity .15s, transform .05s;
+  white-space: nowrap;
+}
+.btn-report:hover   { opacity: .92; }
+.btn-report:active  { transform: translateY(1px); }
+.btn-report i { font-size: 1rem; }
+.btn-report-secondary { margin-top: 18px; }
+
+.prob-alert { margin-bottom: 18px; }
+
+/* ── Loading / empty ────────────────────────────────── */
+.prob-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 50px 16px;
+  color: #94a3b8;
+  font-size: 0.92rem;
+  text-align: center;
+}
+.prob-state i { margin-right: 6px; }
+.prob-empty i {
+  font-size: 2.8rem;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+  display: block;
+}
+.prob-empty-title {
+  font-size: 1.05rem; font-weight: 700; color: #0d4a45;
+  margin-bottom: 6px;
+}
+.prob-empty-sub {
+  font-size: 0.9rem; color: #94a3b8;
+  max-width: 380px; line-height: 1.5;
+}
+
+/* ── Problem cards ──────────────────────────────────── */
+.prob-list { display: flex; flex-direction: column; gap: 16px; }
+
+.prob-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 22px 26px 24px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 2px 12px rgba(15,118,110,.04);
+}
+
+.prob-row-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.prob-dates {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.prob-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0d4a45;
+  margin: 0 0 6px;
+  word-break: break-word;
+}
+.prob-details {
+  font-size: 0.92rem;
+  color: #475569;
+  line-height: 1.55;
+  margin: 0 0 14px;
+  white-space: pre-line;
+}
+
+/* ── Doctor reply card (inside problem card) ────────── */
+.prob-reply {
+  margin-top: 14px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.prob-reply-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0d4a45;
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+}
+.prob-reply-head i { color: #0f766e; }
+.prob-reply-head strong { font-weight: 700; }
+.prob-reply-body {
+  font-size: 0.92rem;
+  color: #134e4a;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+/* ── Awaiting-reply hint ────────────────────────────── */
+.prob-awaiting {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  background: #fef9c3;
+  border: 1px dashed #fcd34d;
+  border-radius: 8px;
+  color: #854d0e;
+  font-size: 0.86rem;
+}
+.prob-awaiting i { font-size: 0.95rem; }
+
+/* ── Status pill ────────────────────────────────────── */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status-pill[data-tone="pending"]   { background: #fef9c3; color: #854d0e; }
+.status-pill[data-tone="progress"]  { background: #dbeafe; color: #1d4ed8; }
+.status-pill[data-tone="resolved"]  { background: #dcfce7; color: #166534; }
+.status-pill[data-tone="cancelled"] { background: #fee2e2; color: #991b1b; }
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width: 720px) {
+  .prob-card { padding: 18px 18px 20px; }
+  .btn-report { width: 100%; justify-content: center; }
+}

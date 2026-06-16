@@ -1,0 +1,351 @@
+/* ── Page header (subtitle + Edit button) ─────────────── */
+.profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.profile-subtitle {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  margin: 0;
+}
+.btn-edit-profile {
+  background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 22px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 2px 8px rgba(15,118,110,.18);
+  transition: opacity .15s, transform .05s;
+}
+.btn-edit-profile:hover { opacity: .92; }
+.btn-edit-profile:active { transform: translateY(1px); }
+.btn-edit-profile i { font-size: 0.95rem; }
+
+/* Cancel button (replaces Edit Profile while in edit mode) */
+.btn-cancel-edit {
+  background: #fff;
+  color: #475569;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 11px 28px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.btn-cancel-edit:hover:not(:disabled) { background: #f1f5f9; color: #0d4a45; border-color: #94a3b8; }
+.btn-cancel-edit:disabled { opacity: .55; cursor: not-allowed; }
+.btn-cancel-edit i { font-size: 0.85rem; }
+
+.profile-alert { margin-bottom: 18px; }
+
+/* Discard confirmation chip */
+.discard-flash {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #fef9c3;
+  color: #854d0e;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  animation: discardFlashIn .25s ease-out;
+}
+.discard-flash i { font-size: 0.95rem; }
+@keyframes discardFlashIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Inline field errors */
+.p-edit-error {
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: #dc2626;
+  font-weight: 500;
+}
+.p-edit-input-invalid {
+  border-color: #dc2626 !important;
+  background: #fff5f5 !important;
+}
+.p-edit-input-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(220,38,38,.12) !important;
+}
+
+/* ── Edit-mode fields ─────────────────────────────────── */
+.p-edit { display: flex; flex-direction: column; gap: 16px; }
+.p-edit-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.p-edit-field { display: flex; flex-direction: column; }
+.p-edit-lbl {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0d4a45;
+  margin-bottom: 6px;
+}
+.p-edit-lbl i { color: #0f766e; font-size: 0.95rem; }
+.p-edit-input {
+  width: 100%;
+  padding: 11px 14px;
+  background: #f0fdfa;
+  border: 1.5px solid #99f6e4;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  color: #134e4a;
+  font-family: inherit;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.p-edit-input::placeholder { color: #94a3b8; }
+.p-edit-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15,118,110,.12);
+}
+.p-edit-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+.p-edit-input-readonly {
+  background: #f1f5f9;
+  color: #475569;
+  cursor: not-allowed;
+  border-color: #e2e8f0;
+}
+.p-edit-input-readonly:focus { box-shadow: none; border-color: #e2e8f0; }
+.p-edit-hint { font-size: 0.78rem; color: #94a3b8; margin-top: 5px; }
+
+/* Medical history view-mode text (when not empty) */
+.mh-text {
+  font-size: 0.92rem;
+  color: #0d4a45;
+  line-height: 1.55;
+  white-space: pre-line;
+  padding-top: 4px;
+}
+
+/* ── Save/Discard footer (edit mode) ─────────────────── */
+.p-save-footer {
+  margin-top: 20px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 26px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 4px 18px rgba(15,118,110,.05);
+}
+.btn-save {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 11px 26px;
+  background: linear-gradient(135deg, #0f766e 0%, #0d4a45 100%);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(15,118,110,.2);
+  transition: opacity .15s, transform .05s;
+}
+.btn-save:hover    { opacity: .92; }
+.btn-save:active   { transform: translateY(1px); }
+.btn-save:disabled { opacity: .65; cursor: not-allowed; }
+.btn-save i { font-size: 1rem; }
+
+.btn-discard {
+  padding: 11px 26px;
+  background: #fff;
+  color: #475569;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.btn-discard:hover:not(:disabled) { background: #f1f5f9; color: #0d4a45; border-color: #94a3b8; }
+.btn-discard:disabled { opacity: .5; cursor: not-allowed; }
+.btn-discard i { font-size: 0.9rem; margin-right: 2px; }
+
+@media (max-width: 700px) {
+  .p-edit-row { grid-template-columns: 1fr; }
+  .p-save-footer { flex-direction: column; align-items: stretch; }
+  .btn-save, .btn-discard { width: 100%; justify-content: center; text-align: center; }
+}
+
+/* ── 2x2 card grid ────────────────────────────────────── */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.p-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px 26px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 4px 18px rgba(15,118,110,.05);
+  min-height: 220px;
+}
+
+/* ── Identity card (top-left) ─────────────────────────── */
+.p-card-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 26px 28px;
+}
+.identity-avatar {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e2d45 0%, #2c3f5c 100%);
+  color: #fff;
+  font-size: 3.2rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 14px rgba(30,45,69,.25);
+  text-transform: uppercase;
+}
+.identity-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0d4a45;
+  text-transform: capitalize;
+  margin-bottom: 4px;
+}
+.identity-sub {
+  font-size: 0.88rem;
+  color: #94a3b8;
+}
+.identity-divider {
+  width: 80%;
+  height: 1px;
+  background: #e2f5f1;
+  margin: 18px auto;
+}
+.identity-reg {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.85rem;
+  color: #0f766e;
+  font-weight: 500;
+}
+.identity-reg i { font-size: 0.95rem; }
+
+/* ── Card heading (other 3 cards) ─────────────────────── */
+.p-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.p-card-head h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0d4a45;
+  margin: 0;
+}
+.p-card-ic {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.p-card-ic-blue { background: #dbeafe; color: #2563eb; }
+.p-card-ic-teal { background: #ccfbf1; color: #0f766e; }
+.p-card-ic-red  { background: #fee2e2; color: #dc2626; }
+
+/* ── Label/value rows ─────────────────────────────────── */
+.p-rows { display: flex; flex-direction: column; gap: 4px; }
+.p-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid #f0fdf9;
+  gap: 12px;
+}
+.p-row:last-child { border-bottom: none; }
+.p-row-lbl {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #0f766e;
+}
+.p-row-lbl i { font-size: 0.95rem; }
+.p-row-val {
+  font-size: 0.92rem;
+  color: #0d4a45;
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+  max-width: 60%;
+}
+
+/* ── Medical history list / empty state ───────────────── */
+.mh-list {
+  list-style: none;
+  padding: 0; margin: 8px 0 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.mh-list li {
+  font-size: 0.9rem;
+  color: #334155;
+  display: flex; align-items: center;
+}
+.mh-list li i { color: #0f766e; font-size: 1.4rem; }
+.mh-empty {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 28px 0 18px;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.mh-empty i {
+  font-size: 2.4rem;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+}
+
+/* ── Change password button row ───────────────────────── */
+.pp-cp-row {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+.pp-change-pwd {
+  padding: 11px 26px; border-radius: 10px;
+  border: 1px solid #ccfbf1; background: #f0fdfa; color: #0f766e;
+  font-weight: 600; font-size: 0.92rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.pp-change-pwd:hover  { background: #ccfbf1; border-color: #99f6e4; }
+.pp-change-pwd:active { transform: translateY(1px); }
+
+/* ── Responsive ───────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .profile-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .p-card { padding: 20px 18px; }
+  .identity-avatar { width: 92px; height: 92px; font-size: 2.7rem; }
+}

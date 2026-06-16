@@ -1,0 +1,122 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Administrator"
+  pageTitle="Medical Records"
+  profileRoute="/admin/profile"
+>
+  <p class="page-s">System-wide medical records across all patients and doctors.</p>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Filters -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label">Search</label>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Diagnosis, treatment or patient name..."
+            [(ngModel)]="search"
+            (keyup.enter)="applyFilter()"
+          />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          <select class="form-select" [(ngModel)]="status" (ngModelChange)="applyFilter()">
+            <option value="">All Status</option>
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button class="btn-g" style="padding: 9px 22px" (click)="applyFilter()">
+            <i class="bi bi-funnel me-1"></i>Filter
+          </button>
+          <button class="btn-outline-teal" style="padding: 9px 22px" (click)="clearFilters()">
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-file-medical me-2" style="color: #0f766e"></i>Medical Records</span>
+      <span class="pill pill-d">{{ rows.length }} record(s)</span>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="p-4 text-center" style="color: #6b9e99">
+          <i class="bi bi-hourglass-split me-2"></i>Loading...
+        </div>
+      }
+      @if (!loading) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Patient</th>
+              <th>Visit Date</th>
+              <th>Diagnosis</th>
+              <th>Treatment</th>
+              <th>Doctor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows; track trackById($index, r)) {
+              <tr>
+                <td style="color: #6b9e99">{{ r.recordID }}</td>
+                <td>
+                  <span class="fw-semibold" style="color: #0d4a45">{{ r.patientName }}</span>
+                </td>
+                <td style="color: #6b9e99">{{ r.date | date: 'dd MMM yyyy' }}</td>
+                <td
+                  style="
+                    max-width: 260px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                >
+                  {{ r.diagnosis }}
+                </td>
+                <td
+                  style="
+                    max-width: 260px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    color: #475569;
+                  "
+                >
+                  {{ r.treatment }}
+                </td>
+                <td>{{ r.doctorName }}</td>
+                <td>
+                  <span class="pill" [class]="statusPill(r.status)">{{ r.status }}</span>
+                </td>
+              </tr>
+            }
+            @if (rows.length === 0) {
+              <tr>
+                <td colspan="7" class="text-center py-4" style="color: #6b9e99">
+                  No records found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</app-layout>

@@ -1,0 +1,230 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Doctor"
+  pageTitle="Medical Records"
+  profileRoute="/doctor/profile"
+>
+  <p class="page-s">Clinical records you have authored for your assigned patients.</p>
+
+  <!-- Alerts -->
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+
+  <!-- Stats -->
+  @if (!loading && allRows.length > 0) {
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="stat">
+          <div class="stat-n">{{ summary.total }}</div>
+          <div class="stat-l"><i class="bi bi-file-medical me-1"></i>Records</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat">
+          <div class="stat-n t-green">{{ summary.active }}</div>
+          <div class="stat-l"><i class="bi bi-activity me-1"></i>Active</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat">
+          <div class="stat-n t-dim">{{ summary.closed }}</div>
+          <div class="stat-l"><i class="bi bi-check2-circle me-1"></i>Closed</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat">
+          <div class="stat-n t-blue">{{ summary.patients }}</div>
+          <div class="stat-l"><i class="bi bi-people me-1"></i>Patients</div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Toolbar -->
+  <div class="d-flex gap-2 align-items-center flex-wrap mb-3">
+    <div class="d-flex gap-2 flex-wrap">
+      @for (f of filters; track f) {
+        <button class="btn-tab" [class.btn-tab-on]="activeFilter === f.key" (click)="setFilter(f.key)">
+          {{ f.label }}
+        </button>
+      }
+    </div>
+    <input type="text" class="form-control" style="max-width:280px;"
+           placeholder="Search patient, diagnosis or treatment…"
+           [(ngModel)]="search" (input)="applyFilter()" />
+    <button class="btn-g" style="margin-left:auto;" (click)="toggleCreate()">
+      <i class="bi" [ngClass]="showCreate ? 'bi-x-lg' : 'bi-plus-lg'"></i>
+      {{ showCreate ? 'Cancel' : 'New Record' }}
+    </button>
+  </div>
+
+  <!-- Create form -->
+  @if (showCreate) {
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-journal-medical me-2"></i>New Medical Record</div>
+      <div class="card-body">
+        <form #createForm="ngForm" (ngSubmit)="createRecord(createForm)" autocomplete="off" novalidate>
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label class="form-label">Patient <span style="color:#dc2626;">*</span></label>
+              <select class="form-select" [(ngModel)]="newPatientId" name="patient" required>
+                <option [ngValue]="null" disabled>Choose a patient…</option>
+                @for (p of patientChoices; track p) {
+                  <option [ngValue]="p.patientID">
+                    {{ p.name }}{{ p.bloodGroup !== '—' ? ' · ' + p.bloodGroup : '' }}
+                  </option>
+                }
+              </select>
+              @if (patientChoices.length === 0) {
+                <div class="fs-xs t-dim mt-1">No assigned patients yet — requires an appointment first.</div>
+              }
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Visit Date</label>
+              <input type="date" class="form-control" [(ngModel)]="newDate" name="date" />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Diagnosis <span style="color:#dc2626;">*</span></label>
+            <textarea class="form-control" rows="3" [(ngModel)]="newDiagnosis" name="diagnosis"
+                      required minlength="3" maxlength="1000"
+                      placeholder="Primary diagnosis or symptom summary…"
+                      #diagCtrl="ngModel"></textarea>
+            @if (diagCtrl.invalid && (diagCtrl.touched || createForm.submitted)) {
+              <div class="fs-xs" style="color:#dc2626;margin-top:3px;">
+                @if (diagCtrl.errors?.['required']) { <span>Diagnosis is required.</span> }
+                @if (diagCtrl.errors?.['minlength']) { <span>Please give a few more details.</span> }
+              </div>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Treatment Plan <span class="fs-xs t-dim">(optional)</span></label>
+            <textarea class="form-control" rows="3" [(ngModel)]="newTreatment" name="treatment"
+                      maxlength="2000" placeholder="Medications, follow-up plan, lifestyle notes…"></textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn-g" type="submit" [disabled]="creating || patientChoices.length === 0">
+              <i class="bi" [ngClass]="creating ? 'bi-hourglass-split' : 'bi-save'"></i>
+              {{ creating ? 'Saving…' : 'Save Record' }}
+            </button>
+            <button class="btn-outline-teal" type="button" (click)="toggleCreate()" [disabled]="creating">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="text-center py-4 t-dim fs-sm"><i class="bi bi-hourglass-split me-2"></i>Loading records…</div>
+  }
+
+  <!-- Empty states -->
+  @if (!loading && !errorMsg && allRows.length === 0 && !showCreate) {
+    <div class="card">
+      <div class="card-body text-center py-5 t-dim">
+        <i class="bi bi-journal-medical" style="font-size:2.5rem;display:block;margin-bottom:12px;color:#14b8a6;"></i>
+        <div class="fw-med t-dark mb-1">No medical records yet</div>
+        <div class="fs-sm mb-3">Records you author for your patients will appear here.</div>
+        @if (patientChoices.length > 0) {
+          <button class="btn-g" (click)="toggleCreate()"><i class="bi bi-plus-lg me-1"></i>Create First Record</button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (!loading && allRows.length > 0 && rows.length === 0) {
+    <div class="card">
+      <div class="card-body text-center py-4 t-dim fs-sm">
+        <i class="bi bi-funnel me-2"></i>No records match your filter. Try a different tab or clear search.
+      </div>
+    </div>
+  }
+
+  <!-- Record cards — original styled layout -->
+  @if (!loading && rows.length > 0) {
+    <div class="rec-list">
+      @for (r of rows; track r) {
+        <div class="rec-card"
+             [class.rec-card-active]="r.statusTone === 'active'"
+             [class.rec-card-closed]="r.statusTone === 'closed'">
+          <span class="rec-bar"></span>
+          <div class="rec-row">
+            <div class="rec-id-block">
+              <div class="rec-avatar">{{ initials(r.patientName) }}</div>
+              <div class="rec-id-text">
+                <div class="rec-name">{{ r.patientName }}</div>
+                <div class="rec-sub">
+                  <i class="bi bi-calendar2-event me-1"></i>{{ r.date | date: 'dd MMM yyyy' }}
+                  <span class="rec-sep">·</span>
+                  <span class="rec-meta-id">#{{ r.recordID }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="rec-badges">
+              <span class="rec-pill" [attr.data-tone]="r.statusTone">{{ r.status }}</span>
+            </div>
+          </div>
+          <div class="rec-section">
+            <div class="rec-section-label">DIAGNOSIS</div>
+            <div class="rec-section-body">{{ r.diagnosis }}</div>
+          </div>
+          @if (r.treatment) {
+            <div class="rec-section">
+              <div class="rec-section-label">TREATMENT</div>
+              <div class="rec-section-body">{{ r.treatment }}</div>
+            </div>
+          }
+          @if (!r.editing) {
+            <div class="rec-actions">
+              <button class="rec-btn-secondary" type="button" (click)="startEdit(r)">
+                <i class="bi bi-pencil-square"></i> Edit status &amp; notes
+              </button>
+            </div>
+          }
+          @if (r.editing) {
+            <div class="rec-edit">
+              <div class="rec-form-row">
+                <div class="rec-form-group">
+                  <label class="rec-label">Status</label>
+                  <div class="rec-select-wrap">
+                    <select class="rec-input rec-select" [(ngModel)]="r.editStatus" name="status-{{ r.recordID }}">
+                      <option value="Active">Active &mdash; ongoing care</option>
+                      <option value="Closed">Closed &mdash; resolved</option>
+                    </select>
+                    <i class="bi bi-chevron-down rec-select-caret"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="rec-form-group">
+                <label class="rec-label">Treatment notes</label>
+                <textarea class="rec-input rec-textarea" rows="3"
+                          [(ngModel)]="r.editTreatment" name="trt-{{ r.recordID }}"
+                          maxlength="2000" placeholder="Update treatment plan..."></textarea>
+              </div>
+              <div class="rec-form-actions">
+                <button class="rec-btn-primary" type="button" (click)="saveEdit(r)" [disabled]="r.saving">
+                  <i class="bi" [ngClass]="r.saving ? 'bi-hourglass-split' : 'bi-save'"></i>
+                  {{ r.saving ? 'Saving...' : 'Save Changes' }}
+                </button>
+                <button class="rec-btn-ghost" type="button" (click)="cancelEdit(r)" [disabled]="r.saving">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</app-layout>

@@ -1,0 +1,215 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Nurse"
+  pageTitle="Care Plans"
+  profileRoute="/nurse/profile"
+>
+  <!-- ── Hero summary band ─────────────────────────── -->
+  <div class="cp-hero">
+    <div class="cp-hero-left">
+      <div class="cp-hero-eyebrow">Bedside Reference</div>
+      <h2 class="cp-hero-title">Patient Care Plans</h2>
+      <p class="cp-hero-sub">
+        Active diagnoses and medications grouped by patient — what each patient is currently being
+        treated for and what they're taking.
+      </p>
+    </div>
+    @if (!loading && allPlans.length > 0) {
+      <div class="cp-hero-stats">
+        <div class="cp-stat">
+          <div class="cp-stat-n">{{ summary.totalPatients }}</div>
+          <div class="cp-stat-l">Patients</div>
+        </div>
+        <div class="cp-stat cp-stat-divider">
+          <div class="cp-stat-n cp-stat-blue">{{ summary.activeDiagnoses }}</div>
+          <div class="cp-stat-l">Diagnoses</div>
+        </div>
+        <div class="cp-stat cp-stat-divider">
+          <div class="cp-stat-n cp-stat-amber">{{ summary.activeMeds }}</div>
+          <div class="cp-stat-l">Active Meds</div>
+        </div>
+        <div class="cp-stat cp-stat-divider">
+          <div class="cp-stat-n">{{ summary.doctors }}</div>
+          <div class="cp-stat-l">Doctors</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Banners -->
+  @if (errorMsg) {
+    <div class="alert alert-danger cp-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+  @if (rxUnavailable) {
+    <div class="cp-warn">
+      <i class="bi bi-database-exclamation me-2"></i>
+      Active medications could not be loaded — the Prescription service is unavailable. Diagnoses
+      and treatments are still shown.
+    </div>
+  }
+
+  <!-- Toolbar -->
+  <div class="cp-toolbar">
+    <div class="cp-tabs">
+      @for (f of filters; track f) {
+        <button
+          type="button"
+          class="cp-tab"
+          [class.cp-tab-on]="activeFilter === f.key"
+          (click)="setFilter(f.key)"
+        >
+          {{ f.label }}
+        </button>
+      }
+    </div>
+    <div class="cp-search">
+      <i class="bi bi-search cp-search-ic"></i>
+      <input
+        type="text"
+        class="cp-search-input"
+        placeholder="Search patient, diagnosis or medication..."
+        [(ngModel)]="search"
+        (input)="applyFilter()"
+        name="search"
+      />
+    </div>
+  </div>
+
+  <!-- States -->
+  @if (loading) {
+    <div class="cp-state">
+      <i class="bi bi-hourglass-split me-2"></i> Loading patient care plans...
+    </div>
+  }
+
+  @if (!loading && !errorMsg && allPlans.length === 0) {
+    <div class="cp-state cp-empty">
+      <div class="cp-empty-ic"><i class="bi bi-clipboard2-heart"></i></div>
+      <div class="cp-empty-title">No active care plans</div>
+      <div class="cp-empty-sub">
+        When doctors record diagnoses or prescribe medications, plans appear here.
+      </div>
+    </div>
+  }
+
+  @if (!loading && allPlans.length > 0 && plans.length === 0) {
+    <div class="cp-state cp-empty">
+      <div class="cp-empty-ic cp-empty-ic-neutral"><i class="bi bi-funnel"></i></div>
+      <div class="cp-empty-title">Nothing matches this filter</div>
+      <div class="cp-empty-sub">Try changing the tab or clearing your search.</div>
+    </div>
+  }
+
+  <!-- ── Patient plan cards ──────────────────────────── -->
+  @if (!loading && plans.length > 0) {
+    <div class="cp-list">
+      @for (p of plans; track p) {
+        <div class="cp-card">
+          <!-- Patient header -->
+          <div class="cp-head">
+            <div class="cp-id-block">
+              <div class="cp-avatar">{{ initials(p.name) }}</div>
+              <div class="cp-id-text">
+                <div class="cp-name">{{ p.name }}</div>
+                <div class="cp-sub">
+                  <span
+                    ><i class="bi bi-droplet-fill me-1" style="color: #dc2626"></i
+                    >{{ p.bloodGroup }}</span
+                  >
+                  <span class="cp-sep">·</span>
+                  @if (p.age != null) {
+                    <span>{{ p.age }}y</span>
+                  }
+                  @if (p.age == null) {
+                    —
+                  }
+                  <span class="cp-sep">·</span>
+                  <span>{{ p.gender }}</span>
+                  @if (p.phone !== '—') {
+                    <span class="cp-sep">·</span>
+                  }
+                  @if (p.phone !== '—') {
+                    <span><i class="bi bi-telephone me-1"></i>{{ p.phone }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+            <div class="cp-badges">
+              @if (p.diagnoses.length > 0) {
+                <span class="cp-badge cp-badge-diag">
+                  <i class="bi bi-file-medical"></i> {{ p.diagnoses.length }}
+                </span>
+              }
+              @if (p.medications.length > 0) {
+                <span class="cp-badge cp-badge-med">
+                  <i class="bi bi-capsule-pill"></i> {{ p.medications.length }}
+                </span>
+              }
+              @if (p.lastVisit) {
+                <span class="cp-visit"> Last visit {{ p.lastVisit | date: 'dd MMM' }} </span>
+              }
+            </div>
+          </div>
+          <!-- Two columns: Diagnoses + Medications -->
+          <div class="cp-grid">
+            <!-- Diagnoses -->
+            <div class="cp-col">
+              <div class="cp-col-label"><i class="bi bi-file-medical"></i> ACTIVE DIAGNOSES</div>
+              @if (p.diagnoses.length === 0) {
+                <div class="cp-empty-mini">No active diagnoses on record.</div>
+              }
+              @for (d of p.diagnoses; track d) {
+                <div class="cp-diag">
+                  <div class="cp-diag-title">{{ d.diagnosis }}</div>
+                  @if (d.treatment) {
+                    <div class="cp-diag-treat">{{ d.treatment }}</div>
+                  }
+                  <div class="cp-meta">
+                    <span><i class="bi bi-person-vcard me-1"></i>{{ d.doctorName }}</span>
+                    <span class="cp-sep">·</span>
+                    <span
+                      ><i class="bi bi-calendar3 me-1"></i>{{ d.date | date: 'dd MMM yyyy' }}</span
+                    >
+                  </div>
+                </div>
+              }
+            </div>
+            <!-- Medications -->
+            <div class="cp-col">
+              <div class="cp-col-label cp-col-label-med">
+                <i class="bi bi-capsule-pill"></i> ACTIVE MEDICATIONS
+              </div>
+              @if (p.medications.length === 0 && !rxUnavailable) {
+                <div class="cp-empty-mini">No active prescriptions.</div>
+              }
+              @if (rxUnavailable) {
+                <div class="cp-empty-mini">Medication data unavailable.</div>
+              }
+              @for (m of p.medications; track m) {
+                <div class="cp-med">
+                  <div class="cp-med-line">
+                    <i class="bi bi-capsule-pill cp-med-ic"></i>
+                    <span class="cp-med-name">{{ m.medication }}</span>
+                  </div>
+                  <div class="cp-dos-line">
+                    <i class="bi bi-clock-history cp-dos-ic"></i>
+                    <span class="cp-dos">{{ m.dosage }}</span>
+                  </div>
+                  <div class="cp-meta">
+                    <span><i class="bi bi-person-vcard me-1"></i>{{ m.doctorName }}</span>
+                    <span class="cp-sep">·</span>
+                    <span
+                      ><i class="bi bi-calendar3 me-1"></i>{{ m.date | date: 'dd MMM yyyy' }}</span
+                    >
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</app-layout>

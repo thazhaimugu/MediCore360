@@ -1,0 +1,144 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Receptionist"
+  pageTitle="Invoices"
+  profileRoute="/receptionist/profile"
+>
+  <p class="page-s">Create, view and cancel patient invoices.</p>
+
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <div class="card mb-3">
+    <div class="card-body d-flex gap-2 align-items-center flex-wrap">
+      <select
+        class="form-select"
+        style="max-width: 220px"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="applyFilter()"
+      >
+        <option value="">All Status</option>
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+      <button class="btn-g" style="padding: 9px 18px" (click)="applyFilter()">
+        <i class="bi bi-funnel me-1"></i>Filter
+      </button>
+      <button class="btn-outline-teal" style="padding: 9px 18px" (click)="clearFilter()">
+        Clear
+      </button>
+      <button class="btn-g ms-auto" style="padding: 9px 18px" (click)="openForm()">
+        <i class="bi bi-plus-lg me-1"></i>New Invoice
+      </button>
+    </div>
+  </div>
+
+  @if (showForm) {
+    <div class="card mb-3">
+      <div class="card-header">
+        <i class="bi bi-receipt me-2" style="color: #0f766e"></i>New Invoice
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label">Patient *</label>
+            <select class="form-select" [(ngModel)]="patientId">
+              <option [ngValue]="null" disabled>Select patient...</option>
+              @for (p of patients; track p) {
+                <option [ngValue]="p.patientID">{{ p.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Amount *</label>
+            <input type="number" class="form-control" step="0.01" min="0" [(ngModel)]="amount" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Date *</label>
+            <input type="date" class="form-control" [(ngModel)]="date" />
+          </div>
+          <div class="col-md-1 d-flex align-items-end gap-2">
+            <button class="btn-g" [disabled]="saving" (click)="create()">
+              {{ saving ? '...' : 'Save' }}
+            </button>
+          </div>
+        </div>
+        <div class="mt-2">
+          <button
+            class="btn-outline-teal"
+            style="padding: 5px 14px; font-size: 0.82rem"
+            (click)="closeForm()"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-receipt me-2" style="color: #0f766e"></i>Invoices</span>
+      <span class="pill pill-d">{{ rows.length }} result(s)</span>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="p-4 text-center" style="color: #6b9e99">
+          <i class="bi bi-hourglass-split me-2"></i>Loading...
+        </div>
+      }
+      @if (!loading) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Patient</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows; track r) {
+              <tr>
+                <td style="color: #6b9e99">{{ r.invoiceId }}</td>
+                <td>
+                  <span class="fw-semibold" style="color: #0d4a45">{{ r.patientName }}</span>
+                </td>
+                <td>₹{{ r.amount | number: '1.2-2' }}</td>
+                <td style="color: #6b9e99">{{ r.date | date: 'dd MMM yyyy' }}</td>
+                <td>
+                  <span class="pill" [class]="r.statusClass">{{ r.status }}</span>
+                </td>
+                <td>
+                  @if (r.status === 'Pending') {
+                    <button class="btn-danger-sm" (click)="cancel(r)" title="Cancel invoice">
+                      <i class="bi bi-x-circle"></i>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+            @if (rows.length === 0) {
+              <tr>
+                <td colspan="6" class="text-center py-4" style="color: #6b9e99">
+                  No invoices yet.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</app-layout>

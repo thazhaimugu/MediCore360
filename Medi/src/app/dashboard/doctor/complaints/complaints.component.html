@@ -1,0 +1,89 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="Patient Complaints"
+  profileRoute="/doctor/profile"
+>
+  <!-- Header -->
+  <div class="dc-header">
+    <div>
+      <h2 class="dc-title">Patient Complaints</h2>
+      <p class="dc-subtitle">
+        <span class="dc-count">{{ rows.length }}</span> result(s)
+      </p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  @if (errorMsg) {
+    <div class="alert alert-danger dc-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Filter tabs -->
+  <div class="dc-tabs">
+    @for (f of filters; track f) {
+      <button
+        type="button"
+        class="dc-tab"
+        [class.dc-tab-on]="activeFilter === f.key"
+        (click)="setFilter(f.key)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="dc-state"><i class="bi bi-hourglass-split me-2"></i> Loading complaints...</div>
+  }
+
+  <!-- Empty -->
+  @if (!loading && !errorMsg && rows.length === 0) {
+    <div class="dc-state dc-empty">
+      <i class="bi bi-chat-square-text"></i>
+      <div class="dc-empty-title">No complaints match this filter</div>
+      <div class="dc-empty-sub">Try a different tab to see other complaints.</div>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (!loading && rows.length > 0) {
+    <div class="dc-card">
+      <div class="dc-table-wrap">
+        <table class="dc-table">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Problem</th>
+              <th>Submitted</th>
+              <th>Updated</th>
+              <th>Status</th>
+              <th class="dc-th-action"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows; track r) {
+              <tr class="dc-row" [class.dc-row-unread]="r.unread">
+                <td class="dc-td-patient">{{ r.patientName }}</td>
+                <td class="dc-td-problem">{{ r.problemTitle }}</td>
+                <td class="dc-td-meta">{{ r.submittedAt | date: 'dd MMM yyyy' }}</td>
+                <td class="dc-td-meta">{{ r.updatedAt | date: 'dd MMM, hh:mm a' }}</td>
+                <td>
+                  <span class="dc-pill" [attr.data-tone]="r.statusTone">{{ r.statusLabel }}</span>
+                </td>
+                <td class="dc-td-action">
+                  <button class="dc-btn-view" type="button" (click)="open(r)">
+                    View &amp; Respond
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</app-layout>

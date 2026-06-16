@@ -1,0 +1,304 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Doctor"
+  pageTitle="Prescriptions"
+  profileRoute="/doctor/profile"
+>
+  <p class="page-s">Prescribe medication, cancel mistakes, and renew active courses for your patients.</p>
+
+  <!-- Alerts -->
+  @if (errorMsg && !isFatalError) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+  @if (errorMsg && isFatalError) {
+    <div class="alert alert-warning mb-3">
+      <i class="bi bi-database-exclamation me-2"></i>
+      <strong>Prescription backend unavailable</strong> — {{ errorMsg }}
+    </div>
+  }
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+
+  <!-- Stats -->
+  @if (!loading && allRows.length > 0) {
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="stat">
+          <div class="stat-n">{{ summary.total }}</div>
+          <div class="stat-l"><i class="bi bi-capsule-pill me-1"></i>Total</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat">
+          <div class="stat-n t-green">{{ summary.active }}</div>
+          <div class="stat-l"><i class="bi bi-activity me-1"></i>Active</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat">
+          <div class="stat-n t-dim">{{ summary.completed }}</div>
+          <div class="stat-l"><i class="bi bi-check2-circle me-1"></i>Completed</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat">
+          <div class="stat-n t-blue">{{ summary.patients }}</div>
+          <div class="stat-l"><i class="bi bi-people me-1"></i>Patients</div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Toolbar -->
+  @if (!isFatalError) {
+    <div class="d-flex gap-2 align-items-center flex-wrap mb-3">
+      <div class="d-flex gap-2 flex-wrap">
+        @for (f of filters; track f) {
+          <button class="btn-tab" [class.btn-tab-on]="activeFilter === f.key" (click)="setFilter(f.key)">
+            {{ f.label }}
+          </button>
+        }
+      </div>
+      <input type="text" class="form-control" style="max-width:280px;"
+             placeholder="Search patient, medication or dosage…"
+             [(ngModel)]="search" (input)="applyFilter()" />
+      <button class="btn-g" style="margin-left:auto;" (click)="toggleCreate()">
+        <i class="bi" [ngClass]="showCreate ? 'bi-x-lg' : 'bi-plus-lg'"></i>
+        {{ showCreate ? 'Cancel' : 'New Prescription' }}
+      </button>
+    </div>
+  }
+
+  <!-- Create form -->
+  @if (showCreate) {
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-capsule-pill me-2"></i>New Prescription</div>
+      <div class="card-body">
+        <form #createForm="ngForm" (ngSubmit)="createRx(createForm)" autocomplete="off" novalidate>
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label class="form-label">Patient <span style="color:#dc2626;">*</span></label>
+              <select class="form-select" [(ngModel)]="newPatientId" name="patient" required
+                      (ngModelChange)="onPatientChange()">
+                <option [ngValue]="null" disabled>Choose a patient…</option>
+                @for (p of patientChoices; track p) {
+                  <option [ngValue]="p.patientID">
+                    {{ p.name }}{{ p.bloodGroup !== '—' ? ' · ' + p.bloodGroup : '' }}
+                  </option>
+                }
+              </select>
+              @if (patientChoices.length === 0) {
+                <div class="fs-xs t-dim mt-1">No assigned patients yet — requires an appointment first.</div>
+              }
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Start Date</label>
+              <input type="date" class="form-control" [(ngModel)]="newDate" name="date" />
+            </div>
+          </div>
+
+          <!-- Problem selector -->
+          @if (newPatientId && patientComplaints.length > 0) {
+            <div class="mb-3">
+              <label class="form-label">
+                <i class="bi bi-chat-left-text me-1"></i>For which problem?
+                <span style="color:#dc2626;">*</span>
+              </label>
+              <select class="form-select" [(ngModel)]="selectedComplaintId" name="complaint" required>
+                <option [ngValue]="null" disabled>— Select a problem —</option>
+                @for (c of patientComplaints; track c) {
+                  <option [ngValue]="c.patientRequestId">{{ getProblemLabel(c) }}</option>
+                }
+              </select>
+              @if (selectedComplaint) {
+                <div class="fs-xs t-dark mt-1 p-2"
+                     style="background:#f0fdfa;border-left:3px solid #14b8a6;border-radius:0 4px 4px 0;">
+                  <strong>Problem:</strong> {{ selectedComplaint.problemDescription }}
+                </div>
+              }
+            </div>
+          }
+          @if (newPatientId && patientComplaints.length === 0) {
+            <div class="fs-xs t-dim mb-3">
+              <i class="bi bi-info-circle me-1"></i>No open complaints — prescribing without a linked complaint.
+            </div>
+          }
+
+          @for (m of newMedications; track trackByIndex($index); let i = $index; let last = $last) {
+            <div class="row g-3 mb-2 align-items-end">
+              <div class="col-md-6">
+                @if (i === 0) {
+                  <label class="form-label">Medication <span style="color:#dc2626;">*</span></label>
+                }
+                <input type="text" class="form-control" placeholder="e.g. Amoxicillin 500mg"
+                       maxlength="200" [(ngModel)]="m.medication" name="medication_{{ i }}"
+                       required minlength="2" #medCtrl="ngModel" />
+                @if (medCtrl.invalid && (medCtrl.touched || createForm.submitted)) {
+                  <div class="fs-xs" style="color:#dc2626;margin-top:3px;">Medication is required.</div>
+                }
+              </div>
+              <div class="col-md-5">
+                @if (i === 0) {
+                  <label class="form-label">Dosage / Instructions <span style="color:#dc2626;">*</span></label>
+                }
+                <input type="text" class="form-control"
+                       placeholder="e.g. 1 capsule, 3× daily after meals · 7 days"
+                       maxlength="200" [(ngModel)]="m.dosage" name="dosage_{{ i }}"
+                       required minlength="2" #dosCtrl="ngModel" />
+                @if (dosCtrl.invalid && (dosCtrl.touched || createForm.submitted)) {
+                  <div class="fs-xs" style="color:#dc2626;margin-top:3px;">Dosage is required.</div>
+                }
+              </div>
+              <div class="col-md-1 d-flex">
+                @if (newMedications.length > 1) {
+                  <button type="button" class="btn-danger-sm w-100"
+                          title="Remove this medication"
+                          (click)="removeMedicationRow(i)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="mb-3">
+            <button type="button" class="btn-outline-teal" style="font-size:0.85rem;padding:5px 12px;"
+                    (click)="addMedicationRow()">
+              <i class="bi bi-plus-lg me-1"></i>Add another medication
+            </button>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn-g" type="submit" [disabled]="creating || patientChoices.length === 0">
+              <i class="bi" [ngClass]="creating ? 'bi-hourglass-split' : 'bi-save'"></i>
+              {{ creating ? 'Saving…' : 'Save Prescription' }}
+            </button>
+            <button class="btn-outline-teal" type="button" (click)="toggleCreate()" [disabled]="creating">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="text-center py-4 t-dim fs-sm"><i class="bi bi-hourglass-split me-2"></i>Loading prescriptions…</div>
+  }
+
+  <!-- Empty states -->
+  @if (!loading && !errorMsg && allRows.length === 0 && !showCreate) {
+    <div class="card">
+      <div class="card-body text-center py-5 t-dim">
+        <i class="bi bi-capsule" style="font-size:2.5rem;display:block;margin-bottom:12px;color:#14b8a6;"></i>
+        <div class="fw-med t-dark mb-1">No prescriptions yet</div>
+        <div class="fs-sm mb-3">Prescriptions you write will appear here.</div>
+        @if (patientChoices.length > 0) {
+          <button class="btn-g" (click)="toggleCreate()"><i class="bi bi-plus-lg me-1"></i>Write First Prescription</button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (!loading && allRows.length > 0 && rows.length === 0) {
+    <div class="card">
+      <div class="card-body text-center py-4 t-dim fs-sm">
+        <i class="bi bi-funnel me-2"></i>No prescriptions match your filter.
+      </div>
+    </div>
+  }
+
+  <!-- Prescription cards -->
+  @if (!loading && rows.length > 0) {
+    <div class="d-flex flex-column gap-2">
+      @for (r of rows; track r) {
+        <div class="card">
+          <div class="card-body">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <div class="av-sm">{{ initials(r.patientName) }}</div>
+                <div>
+                  <div class="fw-med t-dark">{{ r.patientName }}</div>
+                  <div class="fs-xs t-dim">
+                    <i class="bi bi-calendar2-event me-1"></i>{{ r.date | date: 'dd MMM yyyy' }}
+                    &nbsp;·&nbsp; <span class="t-teal">Rx #{{ r.prescriptionId }}</span>
+                  </div>
+                </div>
+              </div>
+              <span class="pill" [class]="{
+                'pill-d': r.statusLabel === 'Active',
+                'pill-r': r.statusLabel === 'Renewed',
+                'pill-x': r.statusLabel === 'Cancelled' || r.statusLabel === 'Completed'
+              }">{{ r.statusLabel }}</span>
+            </div>
+
+            <!-- Medication -->
+            <div class="mb-1">
+              <div class="d-flex align-items-center gap-1 fs-sm fw-med t-dark">
+                <i class="bi bi-capsule-pill t-teal"></i> {{ r.medication }}
+              </div>
+              <div class="fs-xs t-slate mt-1">
+                <i class="bi bi-clock-history me-1"></i>{{ r.dosage }}
+              </div>
+            </div>
+
+            <!-- Actions -->
+            @if (!r.renewing) {
+              <div class="d-flex gap-2 mt-2">
+                @if (r.statusLabel === 'Active') {
+                  <button class="btn-danger-sm" [disabled]="r.saving" (click)="cancelRx(r)">
+                    <i class="bi bi-x-circle me-1"></i>{{ r.saving ? 'Cancelling…' : 'Cancel' }}
+                  </button>
+                }
+                @if (r.statusLabel === 'Active' || r.statusLabel === 'Completed') {
+                  <button class="btn-outline-teal" style="font-size:0.82rem;padding:5px 12px;"
+                          [disabled]="r.saving" (click)="startRenew(r)">
+                    <i class="bi bi-arrow-repeat me-1"></i>Renew
+                  </button>
+                }
+              </div>
+            }
+            @if (r.renewing) {
+              <div class="mt-2 pt-2" style="border-top:1px dashed #d1fae5;">
+                <div class="row g-2 mb-2">
+                  <div class="col-md-6">
+                    <label class="form-label fs-xs">Medication <span style="color:#dc2626;">*</span></label>
+                    <input type="text" class="form-control form-control-sm"
+                           [(ngModel)]="r.renewMedication" maxlength="200"
+                           name="renewMed-{{ r.prescriptionId }}" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fs-xs">Dosage / Instructions <span style="color:#dc2626;">*</span></label>
+                    <input type="text" class="form-control form-control-sm"
+                           [(ngModel)]="r.renewDosage" maxlength="200"
+                           name="renewDose-{{ r.prescriptionId }}" />
+                  </div>
+                </div>
+                <label class="form-label fs-xs">New Start Date</label>
+                <div class="d-flex gap-2 align-items-center flex-wrap">
+                  <input type="date" class="form-control form-control-sm" style="max-width:180px;"
+                         [(ngModel)]="r.renewDate" [min]="todayIso()"
+                         name="renewDate-{{ r.prescriptionId }}" />
+                  <button class="btn-g" style="padding:5px 14px;font-size:0.83rem;"
+                          (click)="confirmRenew(r)"
+                          [disabled]="r.saving || !r.renewDate || !r.renewMedication.trim() || !r.renewDosage.trim()">
+                    <i class="bi" [ngClass]="r.saving ? 'bi-hourglass-split' : 'bi-arrow-repeat'"></i>
+                    {{ r.saving ? 'Renewing…' : 'Confirm Renew' }}
+                  </button>
+                  <button class="btn-outline-teal" style="padding:5px 12px;font-size:0.83rem;"
+                          (click)="cancelRenew(r)" [disabled]="r.saving">Cancel</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</app-layout>

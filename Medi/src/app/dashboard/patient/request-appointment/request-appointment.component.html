@@ -1,0 +1,142 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="Request Appointment"
+  profileRoute="/patient/profile"
+>
+  <!-- Page subtitle -->
+  <p class="ra-subtitle">
+    Send a message to the receptionist and they will book your appointment with a doctor.
+  </p>
+
+  <!-- Success / error banners -->
+  @if (successMessage) {
+    <div class="alert alert-success ra-alert">
+      <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+    </div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-danger ra-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+  }
+
+  <!-- ── New request card ── -->
+  <div class="ra-card">
+    <div class="ra-card-label">NEW APPOINTMENT REQUEST</div>
+
+    <form #raForm="ngForm" (ngSubmit)="submit(raForm)" autocomplete="off" novalidate>
+      <div class="ra-form-group">
+        <label class="ra-label">What do you need? <span class="req">*</span></label>
+        <textarea
+          class="ra-input ra-textarea"
+          rows="4"
+          [(ngModel)]="problem"
+          name="problem"
+          required
+          minlength="6"
+          #problemCtrl="ngModel"
+          placeholder="e.g. I have been having severe back pain for 3 days and need to see a doctor as soon as possible."
+        ></textarea>
+        @if (problemCtrl.invalid && (problemCtrl.touched || raForm.submitted)) {
+          <div class="field-error">
+            @if (problemCtrl.errors?.['required']) {
+              <span>Please describe what you need.</span>
+            }
+            @if (problemCtrl.errors?.['minlength']) {
+              <span>Please give at least a few words so the receptionist can help.</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="ra-form-row">
+        <div class="ra-form-group">
+          <label class="ra-label">
+            <i class="bi bi-calendar3 me-1"></i>Preferred Date
+            <span class="ra-optional">(optional)</span>
+          </label>
+          <input
+            type="date"
+            class="ra-input"
+            [(ngModel)]="preferredDate"
+            name="preferredDate"
+            [min]="today"
+          />
+        </div>
+        <div class="ra-form-group">
+          <label class="ra-label">
+            <i class="bi bi-clock me-1"></i>Preferred Time
+            <span class="ra-optional">(optional)</span>
+          </label>
+          <input
+            type="time"
+            class="ra-input"
+            [(ngModel)]="preferredTime"
+            name="preferredTime"
+          />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-send" [disabled]="submitting">
+        <i class="bi" [ngClass]="submitting ? 'bi-hourglass-split' : 'bi-send'"></i>
+        <span>{{ submitting ? 'Sending...' : 'Send Request to Receptionist' }}</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- ── My past requests ── -->
+  <div class="ra-past-section">
+    <div class="ra-past-head">
+      <i class="bi bi-clock-history"></i>
+      <h3>My Past Requests</h3>
+    </div>
+
+    @if (loading) {
+      <div class="ra-state">
+        <i class="bi bi-hourglass-split me-2"></i> Loading your requests...
+      </div>
+    }
+
+    @if (!loading && pastRequests.length === 0) {
+      <div class="ra-state ra-empty">
+        <i class="bi bi-inbox"></i>
+        <div class="ra-empty-title">No appointment requests yet</div>
+        <div class="ra-empty-sub">
+          Submit a request above and it will appear here with its current status.
+        </div>
+      </div>
+    }
+
+    @if (!loading && pastRequests.length > 0) {
+      <div class="ra-past-list">
+        @for (r of pastRequests; track r) {
+          <div class="ra-past-card">
+            <div class="ra-past-top">
+              <span class="status-pill" [attr.data-tone]="statusInfo(r.status).tone">
+                <i class="bi" [ngClass]="statusInfo(r.status).icon"></i>
+                {{ statusInfo(r.status).label }}
+              </span>
+              <span class="ra-past-date"> Sent {{ r.createdAtUtc | date: 'dd MMM yyyy' }} </span>
+            </div>
+            <h3 class="ra-past-title">{{ shortMessage(r.problemDescription) }}</h3>
+            @if (preferredDateOf(r.problemDescription) || preferredTimeOf(r.problemDescription)) {
+              <div class="ra-past-meta">
+                @if (preferredDateOf(r.problemDescription)) {
+                  <span class="ra-past-meta-item">
+                    <i class="bi bi-calendar3"></i> {{ preferredDateOf(r.problemDescription) }}
+                  </span>
+                }
+                @if (preferredTimeOf(r.problemDescription)) {
+                  <span class="ra-past-meta-item">
+                    <i class="bi bi-clock"></i> {{ preferredTimeOf(r.problemDescription) }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-layout>

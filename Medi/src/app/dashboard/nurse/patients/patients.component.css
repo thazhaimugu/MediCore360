@@ -1,0 +1,182 @@
+.cell-meta { color: #8faac4; font-size: 0.82rem; }
+
+.av-sm {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, #0f766e, #14b8a6);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.74rem; font-weight: 700; flex-shrink: 0;
+}
+
+/* ── Drawer ─────────────────────────────────────────── */
+.drawer {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex; justify-content: flex-end;
+  z-index: 300;
+  animation: fadeIn 0.15s ease;
+}
+.drawer-panel {
+  background: #fff;
+  width: min(540px, 100%);
+  height: 100%;
+  display: flex; flex-direction: column;
+  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.15);
+  animation: slideIn 0.2s ease;
+  overflow: hidden;
+}
+
+/* ── Profile banner (gradient header) ───────────────── */
+.profile-banner {
+  position: relative;
+  background: linear-gradient(135deg, #134e4a 0%, #0f766e 60%, #14b8a6 100%);
+  color: #fff;
+  padding: 20px 22px;
+  overflow: hidden;
+}
+.profile-banner::after {
+  content: '';
+  position: absolute; right: -60px; top: -60px;
+  width: 180px; height: 180px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.profile-avatar {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 1.15rem; font-weight: 700;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+.profile-name { font-size: 1.2rem; font-weight: 700; line-height: 1.1; }
+.profile-meta {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.78);
+  margin-top: 4px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+}
+.profile-meta .dot { opacity: 0.5; }
+
+.banner-close {
+  position: absolute;
+  top: 12px; right: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.banner-close:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
+
+/* ── Body / sections ───────────────────────────────── */
+.drawer-body  { flex: 1; overflow-y: auto; padding: 16px 20px; }
+.drawer-foot  {
+  padding: 14px 20px; border-top: 1px solid #f0fdf9;
+  display: flex; justify-content: flex-end; gap: 10px; background: #fbfffe;
+}
+
+.btn-close-x {
+  background: transparent; border: none; cursor: pointer;
+  font-size: 1rem; padding: 4px 8px; border-radius: 6px;
+  color: #6b9e99;
+  transition: background 0.12s, color 0.12s;
+}
+
+.section-title {
+  font-size: 0.7rem; font-weight: 700; color: #0f766e;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  margin: 14px 0 8px;
+}
+.section-title:first-of-type { margin-top: 4px; }
+
+/* ── Vitals strip (4 quick stats) ──────────────────── */
+.vital-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.vital-cell {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.vital-l {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #6b9e99;
+  margin-bottom: 4px;
+}
+.vital-v { font-size: 1.1rem; font-weight: 700; color: #0d4a45; line-height: 1; }
+.vital-v.blood { color: #991b1b; }
+.vital-v.warn  { color: #c2410c; }
+
+/* ── Profile grid (key/value pairs) ────────────────── */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.pgrid-cell {
+  background: #fbfffe;
+  border: 1px solid #f0fdf9;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.pgrid-wide { grid-column: 1 / -1; }
+.pgrid-l {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6b9e99;
+  margin-bottom: 2px;
+}
+.pgrid-v { font-size: 0.88rem; color: #134e4a; font-weight: 500; }
+
+/* ── Medical history block ─────────────────────────── */
+.med-hist {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+  padding: 10px 12px; font-size: 0.86rem; color: #334155;
+  white-space: pre-wrap;
+}
+
+/* ── Records list ──────────────────────────────────── */
+.rec-list { list-style: none; margin: 0; padding: 0; }
+.rec-list li {
+  padding: 10px 12px;
+  border: 1px solid #f0fdf9;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: #fbfffe;
+}
+.rec-diag  { font-weight: 600; color: #0d4a45; font-size: 0.9rem; }
+.rec-treat { font-size: 0.82rem; color: #475569; margin-top: 4px; }
+
+/* ── Prescriptions list ────────────────────────────── */
+.rx-list { list-style: none; margin: 0; padding: 0; }
+.rx-list li {
+  padding: 10px 12px;
+  border: 1px solid #f0fdf9;
+  border-left: 3px solid #5b21b6;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: #fbfaff;
+}
+.rx-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px;
+}
+.rx-med { font-weight: 700; color: #0d4a45; font-size: 0.92rem; }
+.rx-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  font-size: 0.8rem;
+}
+.rx-dose {
+  color: #5b21b6;
+  font-weight: 600;
+  background: #ede9fe;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+@keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }

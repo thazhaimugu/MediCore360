@@ -1,0 +1,241 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Nurse"
+  pageTitle="Patients"
+  profileRoute="/nurse/profile"
+>
+  <p class="page-s">Look up a patient and view their full profile.</p>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span><i class="bi bi-people me-2"></i>Patient Registry</span>
+      <div class="d-flex align-items-center gap-2">
+        <div class="input-group input-group-sm" style="width: 280px">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search name, phone, blood group…"
+            [(ngModel)]="search"
+            (ngModelChange)="applyFilter()"
+          />
+        </div>
+        <span class="stat-l">{{ filtered.length }} of {{ rows.length }}</span>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="text-center py-5 stat-l">
+          <i class="bi bi-hourglass-split me-2"></i>Loading patients…
+        </div>
+      }
+      @if (!loading && filtered.length === 0) {
+        <div class="text-center py-5 stat-l">No patients match your search.</div>
+      }
+      @if (!loading && filtered.length > 0) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Gender</th>
+              <th>Blood Group</th>
+              <th>DOB</th>
+              <th>Contact</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of filtered; track p) {
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="av-sm">{{ initials(p.name) }}</div>
+                    <span class="fw-semibold">{{ p.name }}</span>
+                  </div>
+                </td>
+                <td>{{ p.gender || '—' }}</td>
+                <td>
+                  <span class="pill pill-x">{{ p.bloodGroup || '—' }}</span>
+                </td>
+                <td class="cell-meta">{{ p.dob | date: 'dd MMM yyyy' }}</td>
+                <td class="cell-meta">{{ p.phone || p.contactInfo || '—' }}</td>
+                <td>
+                  <button class="btn-outline-teal" (click)="open(p)">
+                    <i class="bi bi-person-vcard me-1"></i>View Profile
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <!-- Patient Profile drawer -->
+  @if (selected) {
+    <div class="drawer" (click)="close()">
+      <div class="drawer-panel" (click)="$event.stopPropagation()">
+        <!-- Profile header banner -->
+        <div class="profile-banner">
+          <button class="btn-close-x banner-close" (click)="close()" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+          </button>
+          <div class="d-flex align-items-center gap-3">
+            <div class="profile-avatar">{{ initials(selected.name) }}</div>
+            <div class="flex-grow-1">
+              <div class="profile-name">{{ selected.name }}</div>
+              <div class="profile-meta">
+                <span><i class="bi bi-hash me-1"></i>Patient #{{ selected.patientID }}</span>
+                <span class="dot">·</span>
+                <span><i class="bi bi-gender-ambiguous me-1"></i>{{ selected.gender || '—' }}</span>
+                @if (age(selected.dob) !== null) {
+                  <span class="dot">·</span>
+                }
+                @if (age(selected.dob) !== null) {
+                  <span><i class="bi bi-cake2 me-1"></i>{{ age(selected.dob) }} yrs</span>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-body">
+          <!-- Vitals strip -->
+          <div class="section-title">At a Glance</div>
+          <div class="vital-strip">
+            <div class="vital-cell">
+              <div class="vital-l">Age</div>
+              <div class="vital-v">{{ age(selected.dob) !== null ? age(selected.dob) : '—' }}</div>
+            </div>
+            <div class="vital-cell">
+              <div class="vital-l">Gender</div>
+              <div class="vital-v">{{ selected.gender || '—' }}</div>
+            </div>
+            <div class="vital-cell">
+              <div class="vital-l">Blood</div>
+              <div class="vital-v blood">{{ selected.bloodGroup || '—' }}</div>
+            </div>
+            <div class="vital-cell">
+              <div class="vital-l">Plans</div>
+              <div class="vital-v" [class.warn]="activePlansCount() > 0">
+                {{ activePlansCount() }}
+              </div>
+            </div>
+            <div class="vital-cell">
+              <div class="vital-l">Rx</div>
+              <div class="vital-v" [class.warn]="activeRxCount() > 0">{{ activeRxCount() }}</div>
+            </div>
+          </div>
+          <!-- Profile -->
+          <div class="section-title">Profile</div>
+          <div class="profile-grid">
+            <div class="pgrid-cell">
+              <div class="pgrid-l"><i class="bi bi-calendar3 me-1"></i>Date of Birth</div>
+              <div class="pgrid-v">{{ selected.dob | date: 'dd MMM yyyy' }}</div>
+            </div>
+            <div class="pgrid-cell">
+              <div class="pgrid-l"><i class="bi bi-telephone me-1"></i>Phone</div>
+              <div class="pgrid-v">{{ selected.phone || '—' }}</div>
+            </div>
+            <div class="pgrid-cell">
+              <div class="pgrid-l"><i class="bi bi-envelope me-1"></i>Contact Info</div>
+              <div class="pgrid-v">{{ selected.contactInfo || '—' }}</div>
+            </div>
+            <div class="pgrid-cell">
+              <div class="pgrid-l">
+                <i class="bi bi-shield-exclamation me-1"></i>Emergency Contact
+              </div>
+              <div class="pgrid-v">{{ selected.emergencyContact || '—' }}</div>
+            </div>
+            @if (selected.homeAddress) {
+              <div class="pgrid-cell pgrid-wide">
+                <div class="pgrid-l"><i class="bi bi-house me-1"></i>Home Address</div>
+                <div class="pgrid-v">{{ selected.homeAddress }}</div>
+              </div>
+            }
+          </div>
+          <!-- Medical History -->
+          <div class="section-title">Medical History</div>
+          <div class="med-hist">
+            {{ selected.medicalHistory || 'No medical history recorded.' }}
+          </div>
+          <!-- Clinical loading / error -->
+          @if (clinicalLoading) {
+            <div class="text-center py-3 stat-l">
+              <i class="bi bi-hourglass-split me-2"></i>Loading clinical data…
+            </div>
+          }
+          @if (clinicalError) {
+            <div class="alert alert-danger">{{ clinicalError }}</div>
+          }
+          <!-- Care Plan & Records -->
+          @if (!clinicalLoading && !clinicalError) {
+            <div class="section-title">Medical Records</div>
+            @if (records.length === 0) {
+              <div class="stat-l py-2">No medical records on file.</div>
+            }
+            @if (records.length > 0) {
+              <ul class="rec-list">
+                @for (r of records; track r) {
+                  <li>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="pill" [class]="recordPill(r.status)">{{ r.status }}</span>
+                      <span class="cell-meta">{{ r.date | date: 'dd MMM yyyy' }}</span>
+                    </div>
+                    <div class="rec-diag">{{ r.diagnosis }}</div>
+                    @if (r.treatment) {
+                      <div class="rec-treat"><strong>Treatment:</strong> {{ r.treatment }}</div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            <!-- Prescriptions -->
+            <div class="section-title">Prescriptions from Doctor</div>
+            @if (prescriptions.length === 0) {
+              <div class="stat-l py-2">No prescriptions on file.</div>
+            }
+            @if (prescriptions.length > 0) {
+              <ul class="rx-list">
+                @for (p of prescriptions; track p) {
+                  <li>
+                    <div class="rx-head">
+                      <div class="rx-med">
+                        <i class="bi bi-capsule-pill me-1" style="color: #5b21b6"></i
+                        >{{ p.medication }}
+                      </div>
+                      <span class="pill" [class]="rxPill(p.status)">{{
+                        rxStatusLabel(p.status)
+                      }}</span>
+                    </div>
+                    <div class="rx-meta">
+                      <span class="rx-dose"
+                        ><i class="bi bi-eyedropper me-1"></i>{{ p.dosage }}</span
+                      >
+                      <span class="cell-meta"
+                        ><i class="bi bi-calendar3 me-1"></i
+                        >{{ p.date | date: 'dd MMM yyyy' }}</span
+                      >
+                      <span class="cell-meta"
+                        ><i class="bi bi-person-vcard me-1"></i>Dr. #{{ p.doctorId }}</span
+                      >
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </div>
+        <div class="drawer-foot">
+          <button class="btn-outline-teal" (click)="close()">Close</button>
+        </div>
+      </div>
+    </div>
+  }
+</app-layout>

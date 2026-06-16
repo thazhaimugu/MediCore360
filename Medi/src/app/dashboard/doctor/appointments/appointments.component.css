@@ -1,0 +1,38 @@
+.cell-meta { color: #8faac4; font-size: 0.82rem; white-space: nowrap; }
+
+.badge-count {
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+  border-radius: 10px;
+  padding: 0 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-left: 4px;
+}
+.btn-tab.btn-tab-on .badge-count { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+.av-sm {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, #0f766e, #14b8a6);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.74rem; font-weight: 700; flex-shrink: 0;
+}
+
+.btn-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #86efac;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .15s, transform .05s;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, .18);
+}
+.btn-complete:hover    { opacity: .92; }
+.btn-complete:active   { transform: translateY(1px); }
+.btn-complete:disabled { opacity: .6; cursor: not-allowed; }

@@ -1,0 +1,197 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Receptionist"
+  pageTitle="All Appointments"
+  profileRoute="/receptionist/profile"
+>
+  <p class="ra-subtitle">Manage all appointments — view, filter and cancel them.</p>
+
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- ── Stat cards ── -->
+  <div class="ra-stats">
+    <div class="ra-stat">
+      <div class="ra-stat-lbl"><i class="bi bi-calendar2 me-2"></i>Total</div>
+      <div class="ra-stat-val" style="color: #134e4a">{{ totalCount }}</div>
+    </div>
+    <div class="ra-stat">
+      <div class="ra-stat-lbl"><i class="bi bi-calendar-day me-2"></i>Today</div>
+      <div class="ra-stat-val" style="color: #1d4ed8">{{ todayCount }}</div>
+    </div>
+    <div class="ra-stat">
+      <div class="ra-stat-lbl"><i class="bi bi-clock me-2"></i>Scheduled</div>
+      <div class="ra-stat-val" style="color: #b45309">{{ scheduledCount }}</div>
+    </div>
+    <div class="ra-stat">
+      <div class="ra-stat-lbl"><i class="bi bi-check2-circle me-2"></i>Completed</div>
+      <div class="ra-stat-val" style="color: #166534">{{ completedCount }}</div>
+    </div>
+  </div>
+
+  <!-- ── Filters ── -->
+  <div class="ra-filters">
+    <input
+      type="text"
+      class="form-control ra-search"
+      placeholder="Search patient or doctor..."
+      [(ngModel)]="search"
+      (keyup.enter)="applyFilter()"
+    />
+    <select class="form-select ra-select" [(ngModel)]="status" (ngModelChange)="applyFilter()">
+      <option value="">All Status</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ s }}</option>
+      }
+    </select>
+    <input
+      type="date"
+      class="form-control ra-date"
+      [(ngModel)]="dateFilter"
+      (ngModelChange)="applyFilter()"
+    />
+    <button class="ra-btn-icon ra-btn-search" (click)="applyFilter()" title="Search">
+      <i class="bi bi-search"></i>
+    </button>
+    <button class="ra-btn-icon ra-btn-clear" (click)="clearFilters()" title="Clear">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- ── Appointment cards ── -->
+  <div class="ra-list-head">
+    <div class="ra-list-title">
+      <i class="bi bi-calendar2-check"></i>
+      <h3>Appointments</h3>
+      <span class="ra-count">{{ rows.length }} result(s)</span>
+    </div>
+    <button class="btn-book-new" (click)="book()"><i class="bi bi-plus-lg"></i> Book New</button>
+  </div>
+
+  @if (loading) {
+    <div class="ra-state"><i class="bi bi-hourglass-split me-2"></i> Loading appointments...</div>
+  }
+
+  @if (!loading && rows.length === 0) {
+    <div class="ra-state ra-empty">
+      <i class="bi bi-calendar-x"></i>
+      <div class="ra-empty-title">No appointments match your filter</div>
+      <div class="ra-empty-sub">Try clearing the filters, or book a new appointment.</div>
+    </div>
+  }
+
+  @if (!loading && rows.length > 0) {
+    <div class="ra-list">
+      @for (r of rows; track trackById($index, r)) {
+        <div class="ra-card">
+          <div class="ra-card-top">
+            <span class="pill" [class]="r.statusClass">{{ r.status }}</span>
+            <span class="ra-card-when">
+              <i class="bi bi-calendar3"></i> {{ r.date | date: 'dd MMM yyyy' }}
+              <span class="ra-when-sep">·</span>
+              <i class="bi bi-clock"></i> {{ r.timeLabel }}
+            </span>
+          </div>
+          <h3 class="ra-card-title">{{ r.patientName }}</h3>
+          <div class="ra-card-doctor">
+            <i class="bi bi-clipboard2-pulse"></i> Dr. {{ r.doctorName }}
+          </div>
+          <div class="ra-card-actions">
+            <span class="ra-card-id">#{{ r.appointmentId }}</span>
+            @if (r.canReschedule && reschedulingId !== r.appointmentId) {
+              <button class="btn-reschedule" (click)="startReschedule(r)">
+                <i class="bi bi-calendar2-event"></i> Reschedule
+              </button>
+            }
+            @if (r.canCancel && reschedulingId !== r.appointmentId) {
+              <button class="btn-cancel" (click)="cancel(r)">
+                <i class="bi bi-x-circle"></i> Cancel
+              </button>
+            }
+          </div>
+          <!-- ── Inline reschedule panel ── -->
+          @if (reschedulingId === r.appointmentId) {
+            <div class="ra-reschedule-panel">
+              <div class="ra-reschedule-title">
+                <i class="bi bi-calendar2-event me-1"></i> Reschedule Appointment
+              </div>
+              @if (rescheduleError) {
+                <div class="alert alert-danger py-2 px-3 mb-2 fs-sm">{{ rescheduleError }}</div>
+              }
+              <div class="ra-reschedule-row">
+                <div class="ra-reschedule-field">
+                  <label class="ra-label">New Date *</label>
+                  <input
+                    type="date"
+                    class="form-control form-control-sm"
+                    [(ngModel)]="rescheduleDate"
+                    [min]="today"
+                    (change)="loadRescheduleSlots(r)"
+                  />
+                </div>
+              </div>
+              <!-- Slot picker — appears after date is chosen -->
+              @if (rescheduleDate) {
+                <div>
+                  <label class="ra-label mt-2">New Time Slot *</label>
+                  @if (rescheduleLoading) {
+                    <div class="fs-xs t-dim mt-1">
+                      <i class="bi bi-hourglass-split me-1"></i>Loading slots…
+                    </div>
+                  }
+                  @if (!rescheduleLoading && rescheduleSlots.length === 0) {
+                    <div class="fs-xs t-dim mt-1">No available slots for this date.</div>
+                  }
+                  @if (!rescheduleLoading && rescheduleSlots.length > 0) {
+                    <div class="d-flex flex-wrap gap-2 mt-1">
+                      @for (s of rescheduleSlots; track s) {
+                        <button
+                          type="button"
+                          class="btn-tab"
+                          [class.btn-tab-on]="rescheduleTime === s.time.substring(0, 5)"
+                          [disabled]="s.isBooked"
+                          [style.opacity]="s.isBooked ? '0.4' : '1'"
+                          (click)="rescheduleTime = s.time.substring(0, 5)"
+                        >
+                          {{ s.time.substring(0, 5) }}
+                          @if (s.isBooked) {
+                            <span class="fs-xs">&nbsp;(booked)</span>
+                          }
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              <div class="d-flex gap-2 mt-3">
+                <button
+                  class="btn-g"
+                  style="padding: 6px 16px; font-size: 0.84rem"
+                  (click)="confirmReschedule(r)"
+                  [disabled]="!rescheduleDate || !rescheduleTime"
+                >
+                  <i class="bi bi-check-lg me-1"></i> Confirm
+                </button>
+                <button
+                  class="btn-outline-teal"
+                  style="padding: 6px 14px; font-size: 0.84rem"
+                  (click)="cancelReschedule()"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</app-layout>

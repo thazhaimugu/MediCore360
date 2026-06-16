@@ -1,0 +1,159 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Administrator"
+  pageTitle="Appointments"
+  profileRoute="/admin/profile"
+>
+  <p class="page-s">Manage all patient-doctor appointments</p>
+
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat">
+        <div class="stat-n" style="color: #1d4ed8">{{ totalCount }}</div>
+        <div class="stat-l"><i class="bi bi-calendar2 me-1"></i>Total</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat">
+        <div class="stat-n" style="color: #0f766e">{{ todayCount }}</div>
+        <div class="stat-l"><i class="bi bi-calendar-day me-1"></i>Today</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat">
+        <div class="stat-n" style="color: #854d0e">{{ upcomingCount }}</div>
+        <div class="stat-l"><i class="bi bi-clock me-1"></i>Upcoming</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat">
+        <div class="stat-n" style="color: #dc2626">{{ cancelledCount }}</div>
+        <div class="stat-l"><i class="bi bi-x-circle me-1"></i>Cancelled</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <input
+          type="text"
+          class="form-control"
+          style="max-width: 240px"
+          placeholder="Search..."
+          [(ngModel)]="search"
+          (keyup.enter)="applyFilter()"
+        />
+        <input
+          type="date"
+          class="form-control"
+          style="max-width: 170px"
+          [(ngModel)]="dateFilter"
+          (ngModelChange)="applyFilter()"
+        />
+        <select
+          class="form-select"
+          style="max-width: 180px"
+          [(ngModel)]="status"
+          (ngModelChange)="applyFilter()"
+        >
+          <option value="">All Status</option>
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+        <button class="btn-g" style="padding: 9px 14px" (click)="applyFilter()" title="Search">
+          <i class="bi bi-search"></i>
+        </button>
+        <button
+          class="btn-outline-teal"
+          style="padding: 9px 14px"
+          (click)="clearFilters()"
+          title="Clear"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <button
+          class="btn-g ms-auto"
+          style="padding: 9px 18px; background: linear-gradient(135deg, #0f766e, #16a34a)"
+          (click)="book()"
+        >
+          <i class="bi bi-plus-lg me-1"></i>Book
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-calendar2-check me-2" style="color: #0f766e"></i>All Appointments</span>
+      <span class="pill pill-d">{{ rows.length }} result(s)</span>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="p-4 text-center" style="color: #6b9e99">
+          <i class="bi bi-hourglass-split me-2"></i>Loading...
+        </div>
+      }
+      @if (!loading) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows; track trackById($index, r)) {
+              <tr>
+                <td style="color: #6b9e99">{{ r.appointmentId }}</td>
+                <td>
+                  <span class="fw-semibold" style="color: #0d4a45">{{ r.patientName }}</span>
+                </td>
+                <td>Dr. {{ r.doctorName }}</td>
+                <td style="color: #6b9e99">{{ r.date | date: 'dd MMM yyyy' }}</td>
+                <td style="color: #6b9e99">{{ r.timeLabel }}</td>
+                <td>
+                  <span class="pill" [class]="r.statusClass">{{ r.statusLabel }}</span>
+                </td>
+                <td>
+                  @if (!r.isCancelled) {
+                    <button class="btn-danger-sm" (click)="cancel(r)" title="Cancel appointment">
+                      <i class="bi bi-x-circle"></i>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+            @if (rows.length === 0) {
+              <tr>
+                <td colspan="7" class="text-center py-4" style="color: #6b9e99">
+                  No appointments match your filter.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</app-layout>

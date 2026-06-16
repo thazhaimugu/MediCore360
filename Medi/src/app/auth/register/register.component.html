@@ -1,0 +1,219 @@
+<div class="reg-bg">
+  <div class="reg-card">
+    <!-- Header -->
+    <div class="reg-header">
+      <div class="reg-header-ic">
+        <img class="brand-logo-img" src="logo.svg" alt="MediCore360 logo" />
+      </div>
+      <div>
+        <div class="reg-header-title">MediCore360</div>
+        <div class="reg-header-sub">Healthcare &amp; Patient Management</div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="reg-body">
+      <div class="reg-title">Create your account</div>
+      <div class="reg-subtitle">Fill in the details below to get started</div>
+
+      @if (error) {
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-circle me-2"></i>{{ error }}
+        </div>
+      }
+      @if (success) {
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle me-2"></i>{{ success }}<br />
+          <a routerLink="/login" class="alert-link-go">Go to Login →</a>
+        </div>
+      }
+
+      @if (!success) {
+        <form #regForm="ngForm" (ngSubmit)="submit(regForm)" autocomplete="off" novalidate>
+          <!-- Personal Details -->
+          <div class="reg-sec-label">Personal Details</div>
+          <div class="form-group">
+            <label class="form-label">Full Name <span class="req">*</span></label>
+            <input
+              type="text"
+              class="form-control reg-input"
+              [(ngModel)]="name"
+              name="name"
+              required
+              minlength="2"
+              #nameCtrl="ngModel"
+              placeholder="e.g. Kunal Rathod"
+            />
+            @if (nameCtrl.invalid && (nameCtrl.touched || regForm.submitted)) {
+              <div class="field-error">
+                @if (nameCtrl.errors?.['required']) {
+                  <span>Full name is required.</span>
+                }
+                @if (nameCtrl.errors?.['minlength']) {
+                  <span>Name must be at least 2 characters.</span>
+                }
+              </div>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address <span class="req">*</span></label>
+            <input
+              type="email"
+              class="form-control reg-input"
+              [(ngModel)]="email"
+              name="email"
+              required
+              [pattern]="emailPattern"
+              #emailCtrl="ngModel"
+              placeholder="you@example.com"
+            />
+            @if (emailCtrl.invalid && (emailCtrl.touched || regForm.submitted)) {
+              <div class="field-error">
+                @if (emailCtrl.errors?.['required']) {
+                  <span>Email address is required.</span>
+                }
+                @if (emailCtrl.errors?.['pattern']) {
+                  <span>Enter a valid email address (e.g. you&#64;example.com).</span>
+                }
+              </div>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number <span class="req">*</span></label>
+            <input
+              type="text"
+              inputmode="numeric"
+              class="form-control reg-input"
+              [(ngModel)]="phone"
+              name="phone"
+              [pattern]="phonePattern"
+              maxlength="10"
+              #phoneCtrl="ngModel"
+              placeholder="e.g. 9876543210"
+              (keypress)="$event.charCode >= 48 && $event.charCode <= 57 || $event.preventDefault()"
+            />
+            <div class="reg-hint">enter a 10-digit mobile number.</div>
+            @if (phoneCtrl.invalid && (phoneCtrl.touched || regForm.submitted)) {
+              <div class="field-error">
+                @if (phoneCtrl.errors?.['pattern']) {
+                  <span>Enter a valid 10-digit mobile number (digits only).</span>
+                }
+              </div>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date of Birth <span class="req">*</span></label>
+            <input
+              type="date"
+              class="form-control reg-input"
+              [(ngModel)]="dateOfBirth"
+              name="dateOfBirth"
+              required
+              [max]="today"
+              #dobCtrl="ngModel"
+            />
+            @if (dobCtrl.invalid && (dobCtrl.touched || regForm.submitted)) {
+              <div class="field-error">
+                @if (dobCtrl.errors?.['required']) {
+                  <span>Date of birth is required.</span>
+                }
+              </div>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role <span class="req">*</span></label>
+            <select
+              class="form-select reg-input"
+              [(ngModel)]="role"
+              name="role"
+              required
+              #roleCtrl="ngModel"
+            >
+              <option value="">— Select your role —</option>
+              @for (r of roles; track r) {
+                <option [value]="r">{{ r }}</option>
+              }
+            </select>
+            @if (roleCtrl.invalid && (roleCtrl.touched || regForm.submitted)) {
+              <div class="field-error">
+                @if (roleCtrl.errors?.['required']) {
+                  <span>Please select your role.</span>
+                }
+              </div>
+            }
+          </div>
+          <div class="reg-info-banner">
+            <i class="bi bi-info-circle"></i>
+            <span
+              ><strong>Patients:</strong> use the same email registered at the clinic to link your
+              records automatically.</span
+            >
+          </div>
+          <!-- Set Password -->
+          <div class="reg-sec-label">Set Password</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Password <span class="req">*</span></label>
+              <input
+                type="password"
+                class="form-control reg-input"
+                [(ngModel)]="password"
+                name="password"
+                required
+                [pattern]="passwordPattern"
+                #pwdCtrl="ngModel"
+                placeholder="e.g. Test&#64;1234"
+              />
+              @if (pwdCtrl.invalid && (pwdCtrl.touched || regForm.submitted)) {
+                <div class="field-error">
+                  @if (pwdCtrl.errors?.['required']) {
+                    <span>Password is required.</span>
+                  }
+                  @if (pwdCtrl.errors?.['pattern']) {
+                    <span>Password does not meet the requirements below.</span>
+                  }
+                </div>
+              }
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm <span class="req">*</span></label>
+              <input
+                type="password"
+                class="form-control reg-input"
+                [(ngModel)]="confirmPassword"
+                name="confirmPassword"
+                required
+                #confirmCtrl="ngModel"
+                placeholder="Re-enter password"
+              />
+              @if (
+                (confirmCtrl.touched || regForm.submitted) &&
+                (confirmCtrl.errors?.['required'] || password !== confirmPassword)
+              ) {
+                <div class="field-error">
+                  @if (confirmCtrl.errors?.['required']) {
+                    <span>Please confirm your password.</span>
+                  }
+                  @if (!confirmCtrl.errors?.['required'] && password !== confirmPassword) {
+                    <span>Passwords do not match.</span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+          <div class="reg-hint">
+            At least 8 characters, with 1 uppercase letter, 1 number, and 1 special character (&#64;
+            $ ! % * ? &amp;). Example: <strong>Test&#64;1234</strong>
+          </div>
+          <button type="submit" class="btn-create" [disabled]="loading">
+            <i class="bi" [ngClass]="loading ? 'bi-hourglass-split' : 'bi-person-add'"></i>
+            <span>{{ loading ? 'Creating...' : 'Create Account' }}</span>
+          </button>
+          <div class="reg-login-link">
+            Already have an account? <a routerLink="/login">Sign in</a>
+          </div>
+        </form>
+      }
+    </div>
+  </div>
+</div>

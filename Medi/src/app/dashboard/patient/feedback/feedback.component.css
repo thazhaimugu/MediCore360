@@ -1,0 +1,221 @@
+/* Patient feedback page — visual language matches the request-appointment page. */
+
+.fb-subtitle {
+  color: #6b9e99;
+  font-size: 0.92rem;
+  margin: 0 0 18px 0;
+}
+
+.fb-alert { margin-bottom: 16px; }
+
+/* ── New feedback card ─────────────────────────────────────────────────── */
+.fb-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 22px 22px 24px;
+  box-shadow: 0 1px 3px rgba(15, 118, 110, 0.06);
+  border: 1px solid #e6f7f4;
+  margin-bottom: 28px;
+}
+.fb-card-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #0f766e;
+  margin-bottom: 14px;
+}
+
+.fb-form-group { margin-bottom: 18px; }
+
+.fb-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #0d4a45;
+  margin-bottom: 8px;
+}
+.req { color: #dc2626; }
+
+.fb-input {
+  width: 100%;
+  border: 1.5px solid #d1faea;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  background: #f5fffb;
+  transition: border-color 0.15s, background 0.15s;
+}
+.fb-input:focus {
+  outline: none;
+  border-color: #0f766e;
+  background: #fff;
+}
+.fb-textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.field-error {
+  margin-top: 5px;
+  font-size: 0.82rem;
+  color: #dc2626;
+}
+
+/* ── Category chips ────────────────────────────────────────────────────── */
+.fb-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fb-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s, transform 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fb-chip:hover { transform: translateY(-1px); background: #d1fae5; }
+.fb-chip-on {
+  background: #0f766e;
+  color: #fff;
+  border-color: #0f766e;
+}
+
+/* ── Star rating ───────────────────────────────────────────────────────── */
+.fb-stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.fb-star {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  font-size: 1.6rem;
+  color: #d1d5db;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.12s, transform 0.12s;
+}
+.fb-star:hover { transform: scale(1.1); }
+.fb-star-on { color: #f59e0b; }
+.fb-stars-hint {
+  margin-left: 10px;
+  color: #6b9e99;
+  font-size: 0.85rem;
+}
+
+/* ── Submit button ─────────────────────────────────────────────────────── */
+.btn-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0f766e, #14b8a6);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.btn-send:hover:not(:disabled) { filter: brightness(1.05); }
+.btn-send:disabled { opacity: 0.7; cursor: not-allowed; }
+
+/* ── Past feedback ─────────────────────────────────────────────────────── */
+.fb-past-section {
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 22px 22px;
+  box-shadow: 0 1px 3px rgba(15, 118, 110, 0.06);
+  border: 1px solid #e6f7f4;
+}
+.fb-past-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #0d4a45;
+  margin-bottom: 14px;
+}
+.fb-past-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.fb-past-head i { color: #0f766e; font-size: 1.1rem; }
+
+.fb-state {
+  padding: 22px 0;
+  text-align: center;
+  color: #6b9e99;
+}
+.fb-empty { padding: 36px 0 26px; }
+.fb-empty > i { font-size: 2rem; color: #a7f3d0; display: block; margin-bottom: 10px; }
+.fb-empty-title { color: #0d4a45; font-weight: 600; font-size: 1rem; }
+.fb-empty-sub { font-size: 0.88rem; margin-top: 4px; }
+
+.fb-past-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fb-past-card {
+  border: 1px solid #e6f7f4;
+  border-radius: 11px;
+  padding: 14px 16px;
+  background: #f8fffd;
+}
+.fb-past-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.fb-past-date { color: #6b9e99; font-size: 0.82rem; }
+
+.fb-past-meta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.fb-past-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  font-size: 0.83rem;
+}
+.fb-past-rating { color: #f59e0b; }
+.fb-past-rating .fb-past-rating-num { color: #475569; margin-left: 4px; }
+
+.fb-past-msg {
+  margin: 0;
+  color: #1f2937;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+/* ── Status pills (shared visual language with My Problems / Requests) ── */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.status-pill[data-tone="pending"]   { background: #fef3c7; color: #92400e; }
+.status-pill[data-tone="progress"]  { background: #dbeafe; color: #1d4ed8; }
+.status-pill[data-tone="resolved"]  { background: #d1fae5; color: #065f46; }
+.status-pill[data-tone="cancelled"] { background: #fee2e2; color: #991b1b; }

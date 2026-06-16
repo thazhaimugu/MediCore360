@@ -1,0 +1,74 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Receptionist"
+  pageTitle="All Doctors"
+  profileRoute="/receptionist/profile"
+>
+  <p class="page-s">Doctor directory.</p>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Search by name, specialization or contact..."
+        [(ngModel)]="search"
+      />
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-person-badge me-2" style="color: #0f766e"></i>Doctors</span>
+      <span class="pill pill-d">{{ filtered.length }} doctor(s)</span>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="p-4 text-center" style="color: #6b9e99">
+          <i class="bi bi-hourglass-split me-2"></i>Loading...
+        </div>
+      }
+      @if (!loading) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Name</th>
+              <th>Specialization</th>
+              <th>Experience</th>
+              <th>Contact</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of filtered; track d) {
+              <tr>
+                <td style="color: #6b9e99">{{ d.doctorId }}</td>
+                <td>
+                  <span class="fw-semibold" style="color: #0d4a45">Dr. {{ d.name }}</span>
+                </td>
+                <td>
+                  <span class="pill pill-b">{{ d.specialization }}</span>
+                </td>
+                <td>{{ d.experienceYears }} years</td>
+                <td style="color: #475569">{{ d.contactInfo || '—' }}</td>
+              </tr>
+            }
+            @if (filtered.length === 0) {
+              <tr>
+                <td colspan="5" class="text-center py-4" style="color: #6b9e99">
+                  No doctors found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</app-layout>

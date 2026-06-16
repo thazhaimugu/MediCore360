@@ -1,0 +1,93 @@
+<app-layout [navItems]="navItems" roleLabel="Administrator" pageTitle="My Profile">
+  <!-- ── Hero ── -->
+  <div class="ap-hero">
+    <div class="ap-hero-bg"></div>
+    <div class="ap-hero-content">
+      <div class="ap-avatar">{{ initial }}</div>
+      <div class="ap-hero-info">
+        <h2 class="ap-name">{{ user?.name || '—' }}</h2>
+        <div class="ap-chips">
+          <span class="ap-chip ap-chip-role">
+            <i class="bi bi-shield-fill-check"></i> {{ roleLabel }}
+          </span>
+          @if (user?.isApproved) {
+            <span class="ap-chip ap-chip-active">
+              <i class="bi bi-patch-check-fill"></i> Active
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="ap-panel">
+    <div class="ap-panel-head">
+      <i class="bi bi-person-vcard"></i>
+      <h3>Account Details</h3>
+    </div>
+    <div class="ap-panel-body">
+      <div class="ap-detail-list">
+        <div class="ap-detail">
+          <div class="ap-detail-ic" style="background: #dbeafe; color: #1d4ed8">
+            <i class="bi bi-envelope-fill"></i>
+          </div>
+          <div class="ap-detail-text">
+            <div class="ap-detail-lbl">Email</div>
+            <div class="ap-detail-val">{{ user?.email || '—' }}</div>
+          </div>
+        </div>
+
+        <div class="ap-detail">
+          <div class="ap-detail-ic" style="background: #dcfce7; color: #166534">
+            <i class="bi bi-telephone-fill"></i>
+          </div>
+          <div class="ap-detail-text">
+            <div class="ap-detail-lbl">Phone</div>
+            <div class="ap-detail-val">{{ user?.phone || '—' }}</div>
+          </div>
+        </div>
+
+        <div class="ap-detail">
+          <div class="ap-detail-ic" style="background: #ede9fe; color: #5b21b6">
+            <i class="bi bi-shield-lock-fill"></i>
+          </div>
+          <div class="ap-detail-text">
+            <div class="ap-detail-lbl">Role</div>
+            <div class="ap-detail-val">{{ roleLabel }}</div>
+          </div>
+        </div>
+
+        @if (joinedOn) {
+          <div class="ap-detail">
+            <div class="ap-detail-ic" style="background: #fef3c7; color: #b45309">
+              <i class="bi bi-calendar2-event-fill"></i>
+            </div>
+            <div class="ap-detail-text">
+              <div class="ap-detail-lbl">Member Since</div>
+              <div class="ap-detail-val">{{ joinedOn | date: 'dd MMM yyyy' }}</div>
+            </div>
+          </div>
+        }
+
+        <div class="ap-detail">
+          <div class="ap-detail-ic" style="background: #ccfbf1; color: #0f766e">
+            <i class="bi bi-hash"></i>
+          </div>
+          <div class="ap-detail-text">
+            <div class="ap-detail-lbl">User ID</div>
+            <div class="ap-detail-val">#{{ user?.userId }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ap-actions">
+        <button class="ap-change-pwd" (click)="changePassword()">
+          <i class="bi bi-key-fill"></i> Change Password
+        </button>
+        <button class="ap-signout" (click)="signOut()">
+          <i class="bi bi-box-arrow-right"></i> Sign Out
+        </button>
+      </div>
+    </div>
+  </section>
+</app-layout>

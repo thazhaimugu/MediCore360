@@ -1,0 +1,100 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Compliance Officer"
+  pageTitle="Audit Log"
+  profileRoute="/compliance/profile"
+>
+  <p class="page-s">Immutable activity trail — all significant actions in the system.</p>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span><i class="bi bi-shield-check me-2 text-success"></i>System Audit Trail</span>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="input-group input-group-sm" style="width: 240px">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search id / actor / action / target"
+            [(ngModel)]="search"
+          />
+        </div>
+        <select
+          class="form-select form-select-sm"
+          style="width: 170px"
+          [ngModel]="category"
+          (ngModelChange)="onCategoryChange($event)"
+        >
+          @for (c of categories; track c) {
+            <option [value]="c">{{ c || 'All categories' }}</option>
+          }
+        </select>
+        <span class="stat-l">{{ filtered.length }} of {{ totalCount }}</span>
+      </div>
+    </div>
+
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="text-center py-5 stat-l">
+          <i class="bi bi-hourglass-split me-2"></i>Loading…
+        </div>
+      }
+      @if (!loading && filtered.length === 0) {
+        <div class="text-center py-5 stat-l">No audit entries match your filters.</div>
+      }
+      @if (!loading && filtered.length > 0) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th class="col-id">ID</th>
+              <th>Timestamp</th>
+              <th>Category</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of filtered; track trackById($index, e)) {
+              <tr>
+                <td class="audit-id">#{{ e.id }}</td>
+                <td class="audit-ts">{{ e.timestamp | date: 'dd MMM yyyy HH:mm' }}</td>
+                <td>
+                  <span class="pill" [class]="pillClass(e.category)">{{ e.category || '—' }}</span>
+                </td>
+                <td>
+                  <span class="fw-semibold">{{ e.actor || '—' }}</span>
+                </td>
+                <td>{{ e.action }}</td>
+                <td class="audit-target" [title]="e.target">{{ e.target || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <app-paginator
+    [page]="page"
+    [pageSize]="pageSize"
+    [totalCount]="totalCount"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    [disabled]="loading"
+    accent="teal"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  >
+  </app-paginator>
+
+  <div class="sbox mt-3 audit-note">
+    <i class="bi bi-info-circle me-1"></i>
+    <strong>HIPAA / GDPR Note:</strong> Logs are read-only and cannot be modified by any user.
+  </div>
+</app-layout>

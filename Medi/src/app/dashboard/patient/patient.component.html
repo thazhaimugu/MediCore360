@@ -1,0 +1,38 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="Dashboard"
+  profileRoute="/patient/profile"
+>
+  <!-- Welcome hero -->
+  <div class="welcome-hero">
+    <div class="welcome-greeting">{{ greeting }},</div>
+    <h1 class="welcome-name">{{ firstName }}</h1>
+    <p class="welcome-msg">
+      Welcome to your patient portal. Use the options below to view your records, track problems, or
+      update your details.
+    </p>
+    <div class="welcome-meta">
+      @if (user?.createdAt) {
+        <div class="meta-item">
+          <i class="bi bi-calendar2-check"></i>
+          <span>Registered</span>
+          <strong>{{ user?.createdAt | date: 'dd MMM yyyy' }}</strong>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Action cards -->
+  <div class="action-grid">
+    @for (a of actions; track a) {
+      <div class="action-card" [attr.data-tone]="a.tone" (click)="goTo(a.route)">
+        <div class="action-ic"><i class="bi" [ngClass]="a.icon"></i></div>
+        <div class="action-body">
+          <div class="action-title">{{ a.title }}</div>
+          <div class="action-desc">{{ a.desc }}</div>
+        </div>
+      </div>
+    }
+  </div>
+</app-layout>

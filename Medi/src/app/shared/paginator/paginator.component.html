@@ -1,0 +1,58 @@
+@if (totalCount > 0) {
+  <div class="pgn" [attr.data-accent]="accent">
+    <div class="pgn-info">
+      Showing <strong>{{ rangeStart }}</strong
+      >–<strong>{{ rangeEnd }}</strong> of
+      <strong>{{ totalCount }}</strong>
+    </div>
+    <div class="pgn-controls">
+      @if (pageSizeOptions.length) {
+        <label class="pgn-size">
+          Per page
+          <select [disabled]="disabled" [ngModel]="pageSize" (ngModelChange)="onSizeChange($event)">
+            @for (n of pageSizeOptions; track n) {
+              <option [ngValue]="n">{{ n }}</option>
+            }
+          </select>
+        </label>
+      }
+      <div class="pgn-pages">
+        <button
+          class="pgn-btn"
+          (click)="goFirst()"
+          [disabled]="disabled || page <= 1"
+          title="First page"
+        >
+          <i class="bi bi-chevron-double-left"></i>
+        </button>
+        <button
+          class="pgn-btn"
+          (click)="prev()"
+          [disabled]="disabled || page <= 1"
+          title="Previous"
+        >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <span class="pgn-page-label"
+          >Page <strong>{{ page }}</strong> of {{ totalPages }}</span
+        >
+        <button
+          class="pgn-btn"
+          (click)="next()"
+          [disabled]="disabled || page >= totalPages"
+          title="Next"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+        <button
+          class="pgn-btn"
+          (click)="goLast()"
+          [disabled]="disabled || page >= totalPages"
+          title="Last page"
+        >
+          <i class="bi bi-chevron-double-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+}

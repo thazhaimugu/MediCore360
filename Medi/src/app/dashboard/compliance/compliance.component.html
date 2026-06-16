@@ -1,0 +1,151 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Compliance Officer"
+  pageTitle="Compliance Dashboard"
+  profileRoute="/compliance/profile"
+>
+  <!-- Hero -->
+  <div class="hero mb-4">
+    <div class="row align-items-center">
+      <div class="col">
+        <div class="hero-eyebrow">Compliance Officer</div>
+        <h2 class="hero-title">Welcome, {{ user?.name || 'Officer' }}</h2>
+        <div class="hero-meta">
+          <i class="bi bi-shield-check me-1"></i>{{ totalEvents }} audit events
+          <span class="dot">·</span>
+          <i class="bi bi-check2-circle me-1"></i>{{ appointmentCompletion }}% appointments
+          completed
+        </div>
+      </div>
+      <div class="col-auto d-none d-md-block">
+        <div class="hero-ic"><i class="bi bi-shield-lock"></i></div>
+      </div>
+    </div>
+  </div>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- KPI tiles — only compliance-relevant metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="kpi" (click)="go('/compliance/audit-log')">
+        <div class="kpi-ic" style="background: #ede9fe; color: #5b21b6">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div>
+          <div class="kpi-n">{{ totalEvents }}</div>
+          <div class="kpi-l">Audit Events</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="kpi" (click)="go('/compliance/analytics')">
+        <div class="kpi-ic" style="background: #dbeafe; color: #1d4ed8">
+          <i class="bi bi-people"></i>
+        </div>
+        <div>
+          <div class="kpi-n" style="color: #1d4ed8">{{ patientVolume }}</div>
+          <div class="kpi-l">Total Patients</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="kpi" (click)="go('/compliance/analytics')">
+        <div class="kpi-ic" style="background: #ccfbf1; color: #0f766e">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+        <div>
+          <div class="kpi-n" style="color: #0f766e">{{ appointmentCompletion }}%</div>
+          <div class="kpi-l">Appointments Completed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick actions — audit, analytics, reports only -->
+  <div class="qa-row mb-4">
+    <div class="qa" (click)="go('/compliance/audit-log')">
+      <div class="qa-ic" style="background: #ede9fe; color: #5b21b6">
+        <i class="bi bi-shield-check"></i>
+      </div>
+      <div>
+        <div style="font-weight: 600; color: #0d4a45">View Audit Log</div>
+        <div style="font-size: 0.79rem; color: #6b9e99">Immutable activity trail</div>
+      </div>
+    </div>
+    <div class="qa" (click)="go('/compliance/analytics')">
+      <div class="qa-ic" style="background: #ccfbf1; color: #0f766e">
+        <i class="bi bi-bar-chart-line"></i>
+      </div>
+      <div>
+        <div style="font-weight: 600; color: #0d4a45">Analytics</div>
+        <div style="font-size: 0.79rem; color: #6b9e99">KPIs &amp; operational trends</div>
+      </div>
+    </div>
+    <div class="qa" (click)="go('/compliance/feedback')">
+      <div class="qa-ic" style="background: #dbeafe; color: #1d4ed8">
+        <i class="bi bi-chat-square-text"></i>
+      </div>
+      <div>
+        <div style="font-weight: 600; color: #0d4a45">Patient Feedback</div>
+        <div style="font-size: 0.79rem; color: #6b9e99">Review and resolve patient complaints</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent audit activity — full width -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-clock-history me-2"></i>Recent Audit Activity</span>
+      <a class="card-link" style="cursor: pointer" (click)="go('/compliance/audit-log')">
+        View all <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="text-center py-4 stat-l">
+          <i class="bi bi-hourglass-split me-2"></i>Loading…
+        </div>
+      }
+      @if (!loading && recentAudit.length === 0) {
+        <div class="text-center py-4 stat-l">No recent audit events.</div>
+      }
+      @if (!loading && recentAudit.length > 0) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Category</th>
+              <th>Actor</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of recentAudit; track a) {
+              <tr>
+                <td class="cell-meta">{{ a.timestamp | date: 'dd MMM, HH:mm' }}</td>
+                <td>
+                  <span class="pill" [class]="categoryPill(a.category)">{{
+                    a.category || '—'
+                  }}</span>
+                </td>
+                <td class="fw-semibold">{{ a.actor || '—' }}</td>
+                <td class="cell-clip" [title]="a.action">{{ a.action }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <div class="sbox mt-3 audit-note">
+    <i class="bi bi-info-circle me-1"></i>
+    <strong>HIPAA / GDPR Note:</strong> Audit logs are read-only and immutable. Reports are
+    generated by the system — this dashboard provides a read-only view for regulatory review.
+  </div>
+</app-layout>

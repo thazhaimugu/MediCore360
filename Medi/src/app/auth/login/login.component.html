@@ -1,0 +1,64 @@
+<div class="login-wrap">
+  <!-- Decorative circles in the background -->
+  <div class="deco-circle deco-circle-1"></div>
+  <div class="deco-circle deco-circle-2"></div>
+  <div class="deco-circle deco-circle-3"></div>
+
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-ic"><img class="brand-logo-img" src="logo.svg" alt="MediCore360" /></div>
+      <span class="brand-name">MediCore360</span>
+    </div>
+
+    <h2 class="login-title">Welcome back</h2>
+    <p class="login-subtitle">Sign in to your account to continue</p>
+
+    @if (info) {
+      <div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>{{ info }}</div>
+    }
+    @if (error) {
+      <div class="alert alert-danger">
+        <i class="bi bi-exclamation-circle me-2"></i>{{ error }}
+      </div>
+    }
+
+    <form (ngSubmit)="submit()" class="login-form">
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input
+          type="email"
+          class="form-control login-input"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="you@example.com"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input
+          type="password"
+          class="form-control login-input"
+          [(ngModel)]="password"
+          name="password"
+          placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-signin" [disabled]="loading">
+        @if (!loading) {
+          <span>Sign In &nbsp; →</span>
+        }
+        @if (loading) {
+          <span><i class="bi bi-hourglass-split me-2"></i>Signing in...</span>
+        }
+      </button>
+    </form>
+
+    <div class="login-footer">
+      Don't have an account? <a routerLink="/register">Create one</a>
+    </div>
+  </div>
+</div>

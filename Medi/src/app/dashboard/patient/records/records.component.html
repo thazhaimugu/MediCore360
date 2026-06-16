@@ -1,0 +1,128 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="My Medical Records"
+  profileRoute="/patient/profile"
+>
+  <p class="rec-subtitle">Records are added by your doctor after each visit.</p>
+
+  <!-- ── Stat strip ── -->
+  <div class="rec-stats">
+    <div class="rec-stat">
+      <div class="rec-stat-ic rec-stat-ic-total"><i class="bi bi-file-medical"></i></div>
+      <div>
+        <div class="rec-stat-n">{{ totalCount }}</div>
+        <div class="rec-stat-l">Total</div>
+      </div>
+    </div>
+    <div class="rec-stat">
+      <div class="rec-stat-ic rec-stat-ic-active"><i class="bi bi-activity"></i></div>
+      <div>
+        <div class="rec-stat-n">{{ activeCount }}</div>
+        <div class="rec-stat-l">Active</div>
+      </div>
+    </div>
+    <div class="rec-stat">
+      <div class="rec-stat-ic rec-stat-ic-closed"><i class="bi bi-archive"></i></div>
+      <div>
+        <div class="rec-stat-n">{{ closedCount }}</div>
+        <div class="rec-stat-l">Closed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error banner -->
+  @if (errorMessage) {
+    <div class="alert alert-danger rec-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+  }
+
+  <!-- ── Filter bar ── -->
+  <div class="rec-filter">
+    <div class="rec-filter-fields">
+      <div class="rec-field">
+        <label class="rec-label">Search</label>
+        <input
+          type="text"
+          class="rec-input"
+          [(ngModel)]="searchInput"
+          name="search"
+          placeholder="Diagnosis, treatment or notes..."
+          (keyup.enter)="applyFilter()"
+        />
+      </div>
+      <div class="rec-field rec-field-status">
+        <label class="rec-label">Status</label>
+        <select
+          class="rec-input"
+          [(ngModel)]="statusInput"
+          name="status"
+          (ngModelChange)="applyFilter()"
+        >
+          <option value="All">All</option>
+          <option value="Active">Active</option>
+          <option value="Closed">Closed</option>
+        </select>
+      </div>
+    </div>
+    <div class="rec-filter-actions">
+      <button class="btn-filter" (click)="applyFilter()">Filter</button>
+      <button class="btn-clear" (click)="clearFilter()">Clear</button>
+    </div>
+  </div>
+
+  <!-- ── Records area ── -->
+  <div class="rec-area">
+    @if (loading) {
+      <div class="rec-state"><i class="bi bi-hourglass-split"></i> Loading your records...</div>
+    }
+
+    @if (!loading && !errorMessage && allRecords.length === 0) {
+      <div class="rec-state rec-empty">
+        <i class="bi bi-file-medical"></i>
+        <div class="rec-empty-title">No medical records found</div>
+        <div class="rec-empty-sub">Your doctor will add records after each visit.</div>
+      </div>
+    }
+
+    @if (!loading && !errorMessage && allRecords.length > 0 && visibleRecords.length === 0) {
+      <div class="rec-state rec-empty">
+        <i class="bi bi-funnel"></i>
+        <div class="rec-empty-title">No records match your filter</div>
+        <div class="rec-empty-sub">Try changing the search text or status.</div>
+      </div>
+    }
+
+    @if (!loading && visibleRecords.length > 0) {
+      <div class="rec-list">
+        @for (r of visibleRecords; track r) {
+          <div class="rec-card">
+            <div class="rec-card-top">
+              <div class="rec-card-date">
+                <i class="bi bi-calendar3"></i>
+                {{ r.date | date: 'dd MMM yyyy' }}
+              </div>
+              <span class="status-pill" [attr.data-tone]="statusTone(r.status)">{{
+                r.status
+              }}</span>
+            </div>
+            <div class="rec-card-section">
+              <div class="rec-card-label">Diagnosis</div>
+              <div class="rec-card-text">{{ r.diagnosis }}</div>
+            </div>
+            @if (r.treatment) {
+              <div class="rec-card-section">
+                <div class="rec-card-label">Treatment</div>
+                <div class="rec-card-text">{{ r.treatment }}</div>
+              </div>
+            }
+            <div class="rec-card-foot">
+              <i class="bi bi-person-badge"></i> Recorded by Dr. {{ doctorName(r.doctorID) }}
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-layout>

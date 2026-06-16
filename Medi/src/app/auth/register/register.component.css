@@ -1,0 +1,177 @@
+.reg-bg {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #d9fbf3 0%, #ccfbf1 50%, #d9fbf3 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.reg-card {
+  width: 100%;
+  max-width: 620px;
+  border-radius: 14px;
+  box-shadow: 0 12px 48px rgba(15,118,110,.14);
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Header */
+.reg-header {
+  background: linear-gradient(135deg, #0d4a45, #0f766e);
+  padding: 28px 36px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.reg-header-ic {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.reg-header-ic i { line-height: 1; }
+.reg-header-title { font-size: 1.5rem; font-weight: 800; color: #fff; letter-spacing: -.2px; }
+.reg-header-sub   { font-size: 0.88rem; color: rgba(255,255,255,.75); margin-top: 2px; }
+
+/* Body */
+.reg-body { padding: 30px 38px 36px; }
+
+.reg-title    { font-size: 1.45rem; font-weight: 800; color: #0d4a45; }
+.reg-subtitle { font-size: 0.92rem; color: #6b9e99; margin-top: 4px; margin-bottom: 22px; }
+
+.reg-sec-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f766e;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #99f6e4;
+  margin: 24px 0 18px;
+}
+
+/* Form */
+.form-group { margin-bottom: 16px; }
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.form-label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #0d4a45;
+  margin-bottom: 6px;
+}
+.req { color: #dc2626; font-weight: 700; }
+
+/* Inline validation */
+.field-error {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: #dc2626;
+}
+.reg-input.ng-invalid.ng-touched {
+  border-color: #dc2626 !important;
+  background: #fff5f5;
+}
+.reg-input.ng-invalid.ng-touched:focus {
+  box-shadow: 0 0 0 3px rgba(220,38,38,.12);
+}
+.reg-input {
+  width: 100%;
+  padding: 11px 14px;
+  background: #f0fdfa;
+  border: 1.5px solid #99f6e4;
+  border-radius: 8px;
+  font-size: 0.93rem;
+  color: #134e4a;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.reg-input::placeholder { color: #8da9a4; }
+.reg-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15,118,110,.12);
+}
+select.reg-input {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #0f766e 50%), linear-gradient(135deg, #0f766e 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+}
+.reg-hint { font-size: 0.8rem; color: #6b9e99; margin-top: 6px; }
+
+/* Info banner */
+.reg-info-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #ecfdf5;
+  border: 1.5px solid #99f6e4;
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  color: #134e4a;
+  margin-top: 8px;
+}
+.reg-info-banner i { color: #0f766e; font-size: 1rem; margin-top: 1px; flex-shrink: 0; }
+.reg-info-banner strong { color: #0d4a45; }
+
+/* Button */
+.btn-create {
+  width: 100%;
+  padding: 13px;
+  margin-top: 22px;
+  background: linear-gradient(135deg, #0f766e, #0d4a45);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: opacity .15s, transform .05s;
+}
+.btn-create:hover   { opacity: .92; }
+.btn-create:active  { transform: translateY(1px); }
+.btn-create:disabled { opacity: .7; cursor: not-allowed; }
+.btn-create i { font-size: 1.1rem; }
+
+.reg-login-link {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 0.9rem;
+  color: #6b9e99;
+}
+.reg-login-link a { color: #0f766e; font-weight: 700; text-decoration: none; }
+.reg-login-link a:hover { text-decoration: underline; }
+
+.alert-link-go { color: #0f766e; font-weight: 700; text-decoration: none; }
+.alert-link-go:hover { text-decoration: underline; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .reg-body   { padding: 24px 22px 28px; }
+  .reg-header { padding: 22px 22px; }
+  .form-row   { grid-template-columns: 1fr; }
+}

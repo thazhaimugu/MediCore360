@@ -1,0 +1,161 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="Give Feedback"
+  profileRoute="/patient/profile"
+>
+  <p class="fb-subtitle">
+    Tell us about your experience. Your feedback goes straight to the compliance team — not the
+    receptionist — and is kept confidential.
+  </p>
+
+  <!-- Banners -->
+  @if (successMessage) {
+    <div class="alert alert-success fb-alert">
+      <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+    </div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-danger fb-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+  }
+
+  <!-- ── New feedback card ── -->
+  <div class="fb-card">
+    <div class="fb-card-label">SHARE YOUR FEEDBACK</div>
+
+    <form #fbForm="ngForm" (ngSubmit)="submit(fbForm)" autocomplete="off" novalidate>
+      <!-- Category chips -->
+      <div class="fb-form-group">
+        <label class="fb-label">What is your feedback about? <span class="req">*</span></label>
+        <div class="fb-chip-row">
+          @for (c of categories; track c) {
+            <button
+              type="button"
+              class="fb-chip"
+              [class.fb-chip-on]="category === c.key"
+              (click)="category = c.key"
+            >
+              <i class="bi" [ngClass]="c.icon"></i> {{ c.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Star rating -->
+      <div class="fb-form-group">
+        <label class="fb-label">How was your experience? <span class="req">*</span></label>
+        <div class="fb-stars" (mouseleave)="hoverRating = 0">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <button
+              type="button"
+              class="fb-star"
+              [class.fb-star-on]="(hoverRating || rating) >= n"
+              (mouseenter)="hoverRating = n"
+              (click)="setRating(n)"
+              [attr.aria-label]="n + ' star' + (n === 1 ? '' : 's')"
+            >
+              <i
+                class="bi"
+                [ngClass]="(hoverRating || rating) >= n ? 'bi-star-fill' : 'bi-star'"
+              ></i>
+            </button>
+          }
+          @if (rating === 0 && hoverRating === 0) {
+            <span class="fb-stars-hint">Tap a star to rate</span>
+          }
+          @if (rating > 0 || hoverRating > 0) {
+            <span class="fb-stars-hint"> {{ hoverRating || rating }}/5 </span>
+          }
+        </div>
+      </div>
+
+      <!-- Free-text message -->
+      <div class="fb-form-group">
+        <label class="fb-label">Tell us more <span class="req">*</span></label>
+        <textarea
+          class="fb-input fb-textarea"
+          rows="4"
+          [(ngModel)]="message"
+          name="message"
+          required
+          minlength="10"
+          #messageCtrl="ngModel"
+          placeholder="e.g. Dr. Smith was very thorough and the front-desk staff were polite. Waiting time at reception was a bit long."
+        ></textarea>
+        @if (messageCtrl.invalid && (messageCtrl.touched || fbForm.submitted)) {
+          <div class="field-error">
+            @if (messageCtrl.errors?.['required']) {
+              <span>Please write a short message.</span>
+            }
+            @if (messageCtrl.errors?.['minlength']) {
+              <span>Please give at least a sentence so the team can understand your feedback.</span>
+            }
+          </div>
+        }
+      </div>
+
+      <button type="submit" class="btn-send" [disabled]="submitting">
+        <i class="bi" [ngClass]="submitting ? 'bi-hourglass-split' : 'bi-send'"></i>
+        <span>{{ submitting ? 'Sending...' : 'Submit Feedback' }}</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- ── My past feedback ── -->
+  <div class="fb-past-section">
+    <div class="fb-past-head">
+      <i class="bi bi-clock-history"></i>
+      <h3>My Past Feedback</h3>
+    </div>
+
+    @if (loading) {
+      <div class="fb-state">
+        <i class="bi bi-hourglass-split me-2"></i> Loading your feedback...
+      </div>
+    }
+
+    @if (!loading && pastFeedback.length === 0) {
+      <div class="fb-state fb-empty">
+        <i class="bi bi-chat-square-text"></i>
+        <div class="fb-empty-title">You haven't sent any feedback yet</div>
+        <div class="fb-empty-sub">
+          When you share feedback, it appears here with its review status.
+        </div>
+      </div>
+    }
+
+    @if (!loading && pastFeedback.length > 0) {
+      <div class="fb-past-list">
+        @for (r of pastFeedback; track r) {
+          <div class="fb-past-card">
+            <div class="fb-past-top">
+              <span class="status-pill" [attr.data-tone]="statusInfo(r.status).tone">
+                <i class="bi" [ngClass]="statusInfo(r.status).icon"></i>
+                {{ statusInfo(r.status).label }}
+              </span>
+              <span class="fb-past-date"> Sent {{ r.createdAtUtc | date: 'dd MMM yyyy' }} </span>
+            </div>
+            <div class="fb-past-meta">
+              @if (categoryOf(r.problemDescription)) {
+                <span class="fb-past-meta-item">
+                  <i class="bi bi-tag"></i> {{ categoryOf(r.problemDescription) }}
+                </span>
+              }
+              @if (ratingOf(r.problemDescription) > 0) {
+                <span class="fb-past-meta-item fb-past-rating">
+                  @for (s of starsArray(ratingOf(r.problemDescription)); track s) {
+                    <i class="bi bi-star-fill"></i>
+                  }
+                  <span class="fb-past-rating-num">{{ ratingOf(r.problemDescription) }}/5</span>
+                </span>
+              }
+            </div>
+            <p class="fb-past-msg">{{ shortMessage(r.problemDescription) }}</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-layout>

@@ -1,0 +1,135 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Administrator"
+  pageTitle="All Staff"
+  profileRoute="/admin/profile"
+>
+  <p class="page-s">Manage all active and inactive staff accounts.</p>
+
+  @if (successMsg) {
+    <div class="alert alert-success mb-3">
+      <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    </div>
+  }
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Filters -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label">Search</label>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Name or email..."
+            [(ngModel)]="search"
+            (keyup.enter)="applyFilter()"
+          />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Role</label>
+          <select class="form-select" [(ngModel)]="role" (ngModelChange)="applyFilter()">
+            <option value="">All Roles</option>
+            @for (r of roles; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button class="btn-g" style="padding: 9px 22px" (click)="applyFilter()">
+            <i class="bi bi-funnel me-1"></i>Filter
+          </button>
+          <button class="btn-outline-teal" style="padding: 9px 22px" (click)="clearFilters()">
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-people me-2"></i>Staff Accounts</span>
+      <span class="pill pill-d">{{ rows.length }} result(s)</span>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="p-4 text-center" style="color: #6b9e99">
+          <i class="bi bi-hourglass-split me-2"></i>Loading...
+        </div>
+      }
+      @if (!loading) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of rows; track trackById($index, u)) {
+              <tr>
+                <td style="color: #6b9e99">{{ u.userId }}</td>
+                <td>
+                  <span style="font-weight: 600; color: #0d4a45">{{ u.name }}</span>
+                </td>
+                <td style="color: #475569">{{ u.email }}</td>
+                <td>
+                  <span class="pill" [class]="rolePill(roleOf(u))">{{ roleOf(u) }}</span>
+                </td>
+                <td>
+                  @if (u.isApproved !== false) {
+                    <span class="pill pill-d">Active</span>
+                  }
+                  @if (u.isApproved === false) {
+                    <span class="pill pill-a">Inactive</span>
+                  }
+                </td>
+                <td style="color: #6b9e99">
+                  {{ u.createdAt ? (u.createdAt | date: 'dd MMM yyyy') : '—' }}
+                </td>
+                <td>
+                  @if (roleOf(u) !== 'Admin') {
+                    <button class="btn-danger-sm" (click)="deleteUser(u)" title="Delete user">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+            @if (rows.length === 0) {
+              <tr>
+                <td colspan="7" class="text-center py-4" style="color: #6b9e99">
+                  No staff accounts match your filter.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <app-paginator
+    [page]="page"
+    [pageSize]="pageSize"
+    [totalCount]="totalCount"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    [disabled]="loading"
+    accent="slate"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  >
+  </app-paginator>
+</app-layout>

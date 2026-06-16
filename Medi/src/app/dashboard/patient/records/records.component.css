@@ -1,0 +1,251 @@
+/* ── Page subtitle ──────────────────────────────────── */
+.rec-subtitle {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  margin: 0 0 22px;
+}
+.rec-alert { margin-bottom: 18px; }
+
+/* ── Stat strip ─────────────────────────────────────── */
+.rec-stats {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.rec-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 22px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 2px 12px rgba(15,118,110,.04);
+  min-width: 150px;
+}
+.rec-stat-ic {
+  width: 38px; height: 38px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.rec-stat-ic-total  { background: #dbeafe; color: #1d4ed8; }
+.rec-stat-ic-active { background: #dcfce7; color: #166534; }
+.rec-stat-ic-closed { background: #f1f5f9; color: #475569; }
+.rec-stat-n {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0d4a45;
+  line-height: 1;
+}
+.rec-stat-l {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin-top: 3px;
+  font-weight: 500;
+}
+
+/* ── Filter bar ─────────────────────────────────────── */
+.rec-filter {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px 22px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 2px 12px rgba(15,118,110,.04);
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.rec-filter-fields {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.rec-field {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 200px;
+}
+.rec-field-status { flex: 0 0 220px; }
+.rec-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0d4a45;
+  margin-bottom: 6px;
+}
+.rec-input {
+  padding: 11px 14px;
+  background: #f0fdfa;
+  border: 1.5px solid #99f6e4;
+  border-radius: 9px;
+  font-size: 0.92rem;
+  color: #134e4a;
+  font-family: inherit;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.rec-input::placeholder { color: #94a3b8; }
+.rec-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15,118,110,.12);
+}
+.rec-filter-actions {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.btn-filter {
+  padding: 11px 26px;
+  background: linear-gradient(135deg, #0f766e 0%, #0d4a45 100%);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15,118,110,.18);
+  transition: opacity .15s, transform .05s;
+}
+.btn-filter:hover  { opacity: .92; }
+.btn-filter:active { transform: translateY(1px); }
+.btn-clear {
+  padding: 10px 24px;
+  background: #fff;
+  color: #475569;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.btn-clear:hover { background: #f1f5f9; color: #0d4a45; border-color: #94a3b8; }
+
+/* ── Records area ───────────────────────────────────── */
+.rec-area {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 2px 12px rgba(15,118,110,.04);
+  padding: 12px;
+  min-height: 280px;
+}
+.rec-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 60px 16px;
+  color: #94a3b8;
+  font-size: 0.92rem;
+  text-align: center;
+}
+.rec-state > i { font-size: 1.1rem; margin-right: 6px; }
+.rec-empty i {
+  font-size: 2.6rem;
+  color: #cbd5e1;
+  margin: 0 0 12px;
+}
+.rec-empty-title {
+  font-size: 1.05rem; font-weight: 700; color: #0d4a45;
+  margin-bottom: 6px;
+}
+.rec-empty-sub {
+  font-size: 0.9rem; color: #94a3b8;
+  max-width: 380px; line-height: 1.5;
+}
+
+/* ── Record list ────────────────────────────────────── */
+.rec-list { display: flex; flex-direction: column; gap: 12px; padding: 8px; }
+
+.rec-card {
+  border: 1px solid #f0fdf9;
+  border-radius: 11px;
+  padding: 18px 20px 16px;
+  background: #fff;
+  transition: border-color .12s, box-shadow .12s, transform .12s;
+}
+.rec-card:hover {
+  border-color: #ccfbf1;
+  box-shadow: 0 4px 16px rgba(15,118,110,.07);
+  transform: translateY(-1px);
+}
+.rec-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.rec-card-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f766e;
+}
+.rec-card-date i { font-size: 0.95rem; }
+
+.rec-card-section { margin-bottom: 10px; }
+.rec-card-section:last-of-type { margin-bottom: 0; }
+.rec-card-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #6b9e99;
+  margin-bottom: 4px;
+}
+.rec-card-text {
+  font-size: 0.95rem;
+  color: #0d4a45;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.rec-card-foot {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #e2f5f1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #94a3b8;
+  flex-wrap: wrap;
+}
+.rec-card-foot i { color: #94a3b8; }
+.rec-card-id { margin-left: auto; }
+
+/* ── Status pills ───────────────────────────────────── */
+.status-pill {
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status-pill[data-tone="active"]   { background: #dcfce7; color: #166534; }
+.status-pill[data-tone="closed"]   { background: #f1f5f9; color: #475569; }
+.status-pill[data-tone="followup"] { background: #fef9c3; color: #854d0e; }
+.status-pill[data-tone="other"]    { background: #e2e8f0; color: #334155; }
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width: 800px) {
+  .rec-filter { flex-direction: column; align-items: stretch; }
+  .rec-filter-fields { flex-direction: column; }
+  .rec-field, .rec-field-status { flex: 1 1 auto; }
+  .rec-filter-actions { width: 100%; }
+  .btn-filter, .btn-clear { flex: 1; }
+}
+@media (max-width: 560px) {
+  .rec-stats { gap: 10px; }
+  .rec-stat { padding: 12px 14px; min-width: 0; flex: 1; }
+  .rec-card-foot { font-size: 0.78rem; }
+  .rec-card-id { margin-left: 0; width: 100%; }
+}

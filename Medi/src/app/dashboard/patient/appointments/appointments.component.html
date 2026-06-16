@@ -1,0 +1,116 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="OVERVIEW"
+  pageTitle="My Appointments"
+  profileRoute="/patient/profile"
+>
+  <!-- ── Hero card ── -->
+  <div class="appt-hero">
+    <div class="appt-hero-left">
+      <div class="appt-hero-ic"><i class="bi bi-calendar2-check"></i></div>
+      <div>
+        <h2 class="appt-hero-title">My Appointments</h2>
+        <p class="appt-hero-sub">Appointments booked for you by the receptionist</p>
+      </div>
+    </div>
+    <button class="btn-request" (click)="requestAppointment()">
+      <i class="bi bi-calendar-plus"></i> Request Appointment
+    </button>
+  </div>
+
+  <!-- Banners -->
+  @if (errorMessage) {
+    <div class="alert alert-danger appt-alert">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="appt-state"><i class="bi bi-hourglass-split"></i> Loading your appointments...</div>
+  }
+
+  <!-- Pending requests (submitted by patient, not yet booked by receptionist) -->
+  @if (!loading && pendingRequests.length > 0) {
+    <div class="pending-section">
+      <div class="pending-head">
+        <i class="bi bi-hourglass-split"></i>
+        <h3>Pending receptionist booking</h3>
+        <small class="pending-count">{{ pendingRequests.length }}</small>
+      </div>
+      <div class="pending-list">
+        @for (p of pendingRequests; track p) {
+          <div class="pending-card">
+            <div class="pending-top">
+              <span class="status-pill" data-tone="pending">
+                <i class="bi bi-hourglass-split"></i> Awaiting receptionist
+              </span>
+              <span class="pending-date">Submitted {{ p.submittedAt | date: 'dd MMM yyyy' }}</span>
+            </div>
+            <h3 class="pending-title">{{ p.message }}</h3>
+            @if (p.preferredDate || p.preferredTime) {
+              <div class="pending-meta">
+                @if (p.preferredDate) {
+                  <span class="pending-meta-item">
+                    <i class="bi bi-calendar3"></i> {{ p.preferredDate }}
+                  </span>
+                }
+                @if (p.preferredTime) {
+                  <span class="pending-meta-item">
+                    <i class="bi bi-clock"></i> {{ p.preferredTime }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Empty -->
+  @if (!loading && !errorMessage && rows.length === 0 && pendingRequests.length === 0) {
+    <div class="appt-state appt-empty">
+      <i class="bi bi-calendar-x"></i>
+      <div class="appt-empty-title">No appointments yet</div>
+      <div class="appt-empty-sub">
+        When the receptionist books an appointment for you, it will show up here.
+      </div>
+      <button class="btn-request btn-request-secondary" (click)="requestAppointment()">
+        <i class="bi bi-calendar-plus"></i> Request Appointment
+      </button>
+    </div>
+  }
+
+  <!-- Appointment list -->
+  @if (!loading && rows.length > 0) {
+    <div class="appt-list">
+      @for (r of rows; track r) {
+        <div class="appt-card">
+          <div class="appt-date">
+            <div class="appt-day">{{ r.date | date: 'dd' }}</div>
+            <div class="appt-month">{{ r.date | date: 'MMM' }}</div>
+          </div>
+          <div class="appt-body">
+            <div class="appt-doctor">Dr. {{ r.doctorName }}</div>
+            <div class="appt-meta">
+              <i class="bi bi-clock"></i>
+              <span class="appt-time">{{ r.time }}</span>
+              @if (r.note) {
+                <span class="appt-note">{{ r.note }}</span>
+              }
+            </div>
+          </div>
+          <div class="d-flex flex-column align-items-end gap-1">
+            <span class="appt-status" [attr.data-tone]="statusInfo(r.status).tone">
+              {{ statusInfo(r.status).label }}
+            </span>
+            @if (r.isMissed) {
+              <span class="pill pill-a" style="font-size:0.72rem;">Reschedule</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</app-layout>

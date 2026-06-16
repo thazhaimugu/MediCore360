@@ -1,0 +1,91 @@
+<app-layout [navItems]="navItems" roleLabel="Receptionist" pageTitle="My Profile">
+  <!-- ── Hero card ── -->
+  <div class="rp-hero">
+    <div class="rp-hero-bg"></div>
+    <div class="rp-hero-content">
+      <div class="rp-avatar">{{ initial }}</div>
+      <div class="rp-hero-info">
+        <h2 class="rp-name">{{ user?.name || '—' }}</h2>
+        <div class="rp-chips">
+          <span class="rp-chip rp-chip-role"> <i class="bi bi-headset"></i> {{ roleLabel }} </span>
+          @if (user?.isApproved) {
+            <span class="rp-chip rp-chip-active">
+              <i class="bi bi-patch-check-fill"></i> Active
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="rp-panel">
+    <div class="rp-panel-head">
+      <i class="bi bi-person-vcard"></i>
+      <h3>Account Details</h3>
+    </div>
+    <div class="rp-panel-body">
+      <div class="rp-detail-list">
+        <div class="rp-detail">
+          <div class="rp-detail-ic" style="background: #dbeafe; color: #1d4ed8">
+            <i class="bi bi-envelope-fill"></i>
+          </div>
+          <div class="rp-detail-text">
+            <div class="rp-detail-lbl">Email</div>
+            <div class="rp-detail-val">{{ user?.email || '—' }}</div>
+          </div>
+        </div>
+
+        <div class="rp-detail">
+          <div class="rp-detail-ic" style="background: #dcfce7; color: #166534">
+            <i class="bi bi-telephone-fill"></i>
+          </div>
+          <div class="rp-detail-text">
+            <div class="rp-detail-lbl">Phone</div>
+            <div class="rp-detail-val">{{ user?.phone || '—' }}</div>
+          </div>
+        </div>
+
+        <div class="rp-detail">
+          <div class="rp-detail-ic" style="background: #ede9fe; color: #5b21b6">
+            <i class="bi bi-shield-lock-fill"></i>
+          </div>
+          <div class="rp-detail-text">
+            <div class="rp-detail-lbl">Role</div>
+            <div class="rp-detail-val">{{ roleLabel }}</div>
+          </div>
+        </div>
+
+        @if (joinedOn) {
+          <div class="rp-detail">
+            <div class="rp-detail-ic" style="background: #fef3c7; color: #b45309">
+              <i class="bi bi-calendar2-event-fill"></i>
+            </div>
+            <div class="rp-detail-text">
+              <div class="rp-detail-lbl">Member Since</div>
+              <div class="rp-detail-val">{{ joinedOn | date: 'dd MMM yyyy' }}</div>
+            </div>
+          </div>
+        }
+
+        <div class="rp-detail">
+          <div class="rp-detail-ic" style="background: #ccfbf1; color: #0f766e">
+            <i class="bi bi-hash"></i>
+          </div>
+          <div class="rp-detail-text">
+            <div class="rp-detail-lbl">User ID</div>
+            <div class="rp-detail-val">#{{ user?.userId }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rp-actions">
+        <button class="rp-change-pwd" (click)="changePassword()">
+          <i class="bi bi-key-fill"></i> Change Password
+        </button>
+        <button class="rp-signout" (click)="signOut()">
+          <i class="bi bi-box-arrow-right"></i> Sign Out
+        </button>
+      </div>
+    </div>
+  </section>
+</app-layout>

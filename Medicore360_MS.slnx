@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/Frontend/">
+    <Project Path="Medi/Medi.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/Gateway/">
+    <Project Path="Gateway.API/Gateway.API.csproj" />
+  </Folder>
+  <Folder Name="/Microservices/">
+    <Project Path="Analytics.API/Analytics.API.csproj" />
+    <Project Path="Appointment.API/Appointment.API.csproj" />
+    <Project Path="Billing.API/Billing.API.csproj" />
+    <Project Path="Compliance.API/Compliance.API.csproj" />
+    <Project Path="IAM.API/IAM.API.csproj" />
+    <Project Path="Notification.API/Notification.API.csproj" />
+    <Project Path="Patient.API/Patient.API.csproj" />
+    <Project Path="Prescription.API/Prescription.API.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Shared.CL/Shared.CL.csproj" />
+  </Folder>
+</Solution>

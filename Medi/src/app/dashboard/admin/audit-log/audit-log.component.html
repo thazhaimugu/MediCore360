@@ -1,0 +1,91 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Administrator"
+  pageTitle="Audit Log"
+  profileRoute="/admin/profile"
+>
+  <p class="page-s">Immutable activity trail — all significant actions in the system.</p>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span><i class="bi bi-shield-check me-2 text-success"></i>System Audit Trail</span>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <select
+          class="form-select form-select-sm"
+          style="width: 170px"
+          [ngModel]="category"
+          (ngModelChange)="onCategoryChange($event)"
+        >
+          @for (c of categories; track c) {
+            <option [value]="c">{{ c || 'All categories' }}</option>
+          }
+        </select>
+        <span class="stat-l">{{ totalCount }} events</span>
+      </div>
+    </div>
+
+    <div class="card-body p-0">
+      @if (!entries.length) {
+        <div class="text-center py-5 stat-l">No audit entries yet.</div>
+      }
+
+      @if (entries.length > 0) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th class="col-id">ID</th>
+              <th>Timestamp</th>
+              <th>Category</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of entries; track trackById($index, e)) {
+              <tr>
+                <td class="audit-id">#{{ e.id }}</td>
+                <td class="audit-ts">{{ e.timestamp | date: 'dd MMM yyyy HH:mm' }}</td>
+                <td>
+                  <span class="pill" [class]="pillClass(e.category)">{{ e.category || '—' }}</span>
+                </td>
+                <td>
+                  <span class="fw-semibold">{{ e.actor || '—' }}</span>
+                </td>
+                <td>{{ e.action }}</td>
+                <td class="audit-target" [title]="e.target">{{ e.target || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <app-paginator
+    [page]="page"
+    [pageSize]="pageSize"
+    [totalCount]="totalCount"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    [disabled]="loading"
+    accent="slate"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  >
+  </app-paginator>
+
+  <div class="sbox mt-3 audit-note">
+    <div>
+      <i class="bi bi-info-circle me-1"></i>
+      <strong>HIPAA / GDPR Note:</strong> This audit log records all user account events, medical
+      record additions, and complaint lifecycle changes. Logs are read-only and cannot be modified
+      by any user, including administrators, in accordance with compliance requirements.
+    </div>
+  </div>
+</app-layout>

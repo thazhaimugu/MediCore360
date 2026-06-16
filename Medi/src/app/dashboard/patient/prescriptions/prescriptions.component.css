@@ -1,0 +1,244 @@
+/* ── Hero card ──────────────────────────────────────── */
+.rx-hero {
+  background: linear-gradient(135deg, #0d4a45 0%, #0f766e 60%, #14b8a6 100%);
+  border-radius: 14px;
+  padding: 22px 26px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 18px rgba(15,118,110,.15);
+  position: relative;
+  overflow: hidden;
+}
+.rx-hero::after {
+  content: '';
+  position: absolute;
+  right: -80px; top: -80px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.07) 0%, transparent 70%);
+}
+.rx-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+.rx-hero-ic {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.35rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+.rx-hero-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 2px;
+  letter-spacing: -.2px;
+}
+.rx-hero-sub {
+  font-size: 0.92rem;
+  color: rgba(255,255,255,.78);
+  margin: 0;
+}
+.rx-hero-stats {
+  display: flex;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+.rx-stat {
+  background: rgba(255,255,255,.12);
+  border-radius: 10px;
+  padding: 10px 16px;
+  min-width: 70px;
+  text-align: center;
+}
+.rx-stat-num {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+}
+.rx-stat-lbl {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,.78);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+/* ── Loading / empty / error ────────────────────────── */
+.rx-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 50px 16px;
+  color: #94a3b8;
+  font-size: 0.92rem;
+  text-align: center;
+}
+.rx-state i { margin-right: 6px; }
+.rx-empty i {
+  font-size: 2.8rem;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+  display: block;
+}
+.rx-empty-title {
+  font-size: 1.05rem; font-weight: 700; color: #0d4a45;
+  margin-bottom: 6px;
+}
+.rx-empty-sub {
+  font-size: 0.9rem; color: #94a3b8;
+  max-width: 380px; line-height: 1.5;
+}
+.rx-alert { margin-bottom: 18px; }
+
+/* ── Filter chips ───────────────────────────────────── */
+.rx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.rx-chip {
+  padding: 7px 16px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.rx-chip:hover {
+  border-color: #14b8a6;
+  color: #0f766e;
+}
+.rx-chip.active {
+  background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(15,118,110,.2);
+}
+
+/* ── Prescription list ──────────────────────────────── */
+.rx-list { display: flex; flex-direction: column; gap: 14px; }
+
+.rx-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px 22px 18px 18px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 2px 12px rgba(15,118,110,.04);
+  position: relative;
+  overflow: hidden;
+  transition: transform .12s, box-shadow .12s;
+}
+.rx-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #0f766e 0%, #14b8a6 100%);
+}
+.rx-card[data-tone="cancelled"]::before { background: linear-gradient(180deg, #f87171 0%, #ef4444 100%); }
+.rx-card[data-tone="completed"]::before { background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%); }
+.rx-card[data-tone="renewed"]::before   { background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%); }
+.rx-card:hover {
+  transform: translateX(2px);
+  box-shadow: 0 4px 18px rgba(15,118,110,.1);
+}
+
+.rx-date {
+  flex-shrink: 0;
+  width: 56px;
+  text-align: center;
+  padding-left: 10px;
+}
+.rx-day {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0d4a45;
+  line-height: 1;
+}
+.rx-month {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: capitalize;
+  margin-top: 4px;
+}
+
+.rx-body { flex: 1; min-width: 0; }
+.rx-med {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0d4a45;
+  margin-bottom: 4px;
+}
+.rx-med i {
+  font-size: 1rem;
+  color: #0f766e;
+}
+.rx-med-name { text-transform: capitalize; }
+.rx-dosage {
+  font-size: 0.95rem;
+  color: #475569;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.rx-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+.rx-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.rx-meta-item i {
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+
+/* ── Status pill ────────────────────────────────────── */
+.rx-status {
+  flex-shrink: 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rx-status[data-tone="active"]    { background: #ccfbf1; color: #0f766e; }
+.rx-status[data-tone="completed"] { background: #dcfce7; color: #166534; }
+.rx-status[data-tone="cancelled"] { background: #fee2e2; color: #991b1b; }
+.rx-status[data-tone="renewed"]   { background: #dbeafe; color: #1d4ed8; }
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width: 720px) {
+  .rx-hero { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .rx-hero-stats { width: 100%; justify-content: space-between; }
+  .rx-card { gap: 14px; padding: 16px 14px 16px 14px; flex-wrap: wrap; }
+  .rx-date { width: 48px; padding-left: 8px; }
+  .rx-day { font-size: 1.4rem; }
+  .rx-status { margin-left: auto; }
+}

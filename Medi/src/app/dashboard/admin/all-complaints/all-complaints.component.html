@@ -1,0 +1,114 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Administrator"
+  pageTitle="All Complaints"
+  profileRoute="/admin/profile"
+>
+  <p class="page-s">Monitor and review all patient complaints across the platform.</p>
+
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- Filters -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="d-flex gap-2 flex-wrap mb-3">
+        @for (f of filters; track f) {
+          <button
+            class="btn-tab"
+            [class.btn-tab-on]="activeFilter === f.key"
+            (click)="setFilter(f.key)"
+          >
+            {{ f.label }}
+          </button>
+        }
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search by patient or description..."
+          [(ngModel)]="search"
+          (keyup.enter)="applyFilter()"
+        />
+        <button class="btn-g" style="padding: 9px 22px" (click)="applyFilter()">Search</button>
+        <button class="btn-outline-teal" style="padding: 9px 22px" (click)="clearFilters()">
+          Clear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-chat-square-text me-2" style="color: #b45309"></i>Complaints</span>
+      <span class="pill pill-d">{{ rows.length }} result(s)</span>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="p-4 text-center" style="color: #6b9e99">
+          <i class="bi bi-hourglass-split me-2"></i>Loading...
+        </div>
+      }
+      @if (!loading) {
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Patient</th>
+              <th>Description</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Read</th>
+              <th>Responded By</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of rows; track trackById($index, c)) {
+              <tr>
+                <td style="color: #6b9e99">{{ c.patientRequestId }}</td>
+                <td>
+                  <a
+                    href="javascript:void(0)"
+                    class="fw-semibold text-decoration-none"
+                    style="color: #1d4ed8"
+                    >{{ c.patientName }}</a
+                  >
+                </td>
+                <td
+                  style="
+                    max-width: 320px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  "
+                >
+                  {{ c.description }}
+                </td>
+                <td style="color: #6b9e99">{{ c.submittedAt | date: 'dd MMM yyyy' }}</td>
+                <td>
+                  <span class="pill" [class]="c.statusClass">{{ c.statusLabel }}</span>
+                </td>
+                <td>
+                  <span class="pill" [class]="readPill(c.readLabel)">{{ c.readLabel }}</span>
+                </td>
+                <td style="color: #6b9e99">{{ c.responderName }}</td>
+              </tr>
+            }
+            @if (rows.length === 0) {
+              <tr>
+                <td colspan="7" class="text-center py-4" style="color: #6b9e99">
+                  No complaints match your filter.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</app-layout>

@@ -1,0 +1,28 @@
+.cell-meta { color: #8faac4; font-size: 0.82rem; }
+
+.util-cell {
+  display: flex; align-items: center; gap: 8px;
+  min-width: 140px;
+}
+.util-bar {
+  flex: 1;
+  height: 6px;
+  background: #f1f5f9;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.util-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #14b8a6, #0f766e);
+  transition: width 0.4s ease;
+}
+.util-pct {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #0d4a45;
+  min-width: 36px;
+  text-align: right;
+}
+
+.btn-g[disabled] { opacity: 0.55; cursor: not-allowed; }
+.btn-danger-sm[disabled] { opacity: 0.45; cursor: not-allowed; }

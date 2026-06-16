@@ -1,0 +1,205 @@
+<app-layout
+  [navItems]="navItems"
+  roleLabel="Receptionist"
+  pageTitle="Dashboard"
+  profileRoute="/receptionist/profile"
+>
+  @if (errorMsg) {
+    <div class="alert alert-danger mb-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMsg }}
+    </div>
+  }
+
+  <!-- ── Hero greeting ── -->
+  <div class="rcp-hero">
+    <div class="rcp-hero-left">
+      <div class="rcp-hero-ic"><i class="bi bi-headset"></i></div>
+      <div>
+        <h2 class="rcp-hero-title">{{ greeting }}, {{ user?.name || 'there' }}!</h2>
+        <p class="rcp-hero-sub">
+          <i class="bi bi-calendar3 me-1"></i>{{ todayLabel }}
+          <span class="rcp-hero-sep">·</span>
+          You have <strong>{{ pendingRequestsCount }}</strong> pending request
+          @if (pendingRequestsCount !== 1) {
+            <span>s</span>
+          }
+          and <strong>{{ todayAppointmentsCount }}</strong> appointment
+          @if (todayAppointmentsCount !== 1) {
+            <span>s</span>
+          }
+          today.
+        </p>
+      </div>
+    </div>
+    <button class="rcp-hero-btn" (click)="go('/receptionist/book-appointment')">
+      <i class="bi bi-plus-lg"></i> Book Appointment
+    </button>
+  </div>
+
+  <!-- ── Stat cards ── -->
+  <div class="rcp-stats">
+    <div class="rcp-stat rcp-stat-patients" (click)="go('/receptionist/patients')">
+      <div class="rcp-stat-ic"><i class="bi bi-people"></i></div>
+      <div class="rcp-stat-body">
+        <div class="rcp-stat-lbl">Total Patients</div>
+        <div class="rcp-stat-val">
+          @if (!loading) {
+            <span>{{ totalPatients }}</span>
+          }
+          @if (loading) {
+            <i class="bi bi-hourglass-split rcp-stat-load"></i>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="rcp-stat rcp-stat-pending" (click)="go('/receptionist/requests')">
+      <div class="rcp-stat-ic"><i class="bi bi-envelope-paper"></i></div>
+      <div class="rcp-stat-body">
+        <div class="rcp-stat-lbl">Pending Requests</div>
+        <div class="rcp-stat-val">
+          @if (!loading) {
+            <span>{{ pendingRequestsCount }}</span>
+          }
+          @if (loading) {
+            <i class="bi bi-hourglass-split rcp-stat-load"></i>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="rcp-stat rcp-stat-today" (click)="go('/receptionist/appointments')">
+      <div class="rcp-stat-ic"><i class="bi bi-calendar-event"></i></div>
+      <div class="rcp-stat-body">
+        <div class="rcp-stat-lbl">Today's Appointments</div>
+        <div class="rcp-stat-val">
+          @if (!loading) {
+            <span>{{ todayAppointmentsCount }}</span>
+          }
+          @if (loading) {
+            <i class="bi bi-hourglass-split rcp-stat-load"></i>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="rcp-stat rcp-stat-doctors" (click)="go('/receptionist/doctors')">
+      <div class="rcp-stat-ic"><i class="bi bi-person-badge"></i></div>
+      <div class="rcp-stat-body">
+        <div class="rcp-stat-lbl">Doctors</div>
+        <div class="rcp-stat-val">
+          @if (!loading) {
+            <span>{{ totalDoctors }}</span>
+          }
+          @if (loading) {
+            <i class="bi bi-hourglass-split rcp-stat-load"></i>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Quick Actions ── -->
+  <div class="rcp-actions">
+    <div class="rcp-actions-title">Quick Actions</div>
+    <div class="rcp-actions-row">
+      <button class="rcp-action" (click)="go('/receptionist/book-appointment')">
+        <i class="bi bi-calendar-plus"></i><span>Book Appointment</span>
+      </button>
+      <button class="rcp-action" (click)="go('/receptionist/requests')">
+        <i class="bi bi-envelope-paper"></i><span>Patient Requests</span>
+      </button>
+      <button class="rcp-action" (click)="go('/receptionist/appointments')">
+        <i class="bi bi-calendar2-check"></i><span>All Appointments</span>
+      </button>
+      <button class="rcp-action" (click)="go('/receptionist/patients')">
+        <i class="bi bi-people"></i><span>All Patients</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Two-column: Today's Appointments + Pending Requests ── -->
+  <div class="rcp-row">
+    <!-- Today's appointments -->
+    <section class="rcp-col rcp-panel">
+      <div class="rcp-panel-head">
+        <div class="rcp-panel-title">
+          <i class="bi bi-calendar-day"></i>
+          <h3>Today's Appointments</h3>
+        </div>
+        <a class="rcp-panel-link" (click)="go('/receptionist/appointments')">View all →</a>
+      </div>
+
+      <div class="rcp-panel-body">
+        @if (!loading && todayAppointments.length === 0) {
+          <div class="rcp-empty">
+            <i class="bi bi-calendar-x"></i>
+            <div>No appointments today.</div>
+          </div>
+        }
+        @if (loading) {
+          <div class="rcp-loading"><i class="bi bi-hourglass-split me-2"></i>Loading...</div>
+        }
+
+        @if (!loading && todayAppointments.length > 0) {
+          <div class="rcp-appt-list">
+            @for (a of todayAppointments; track a) {
+              <div class="rcp-appt">
+                <div class="rcp-appt-time">{{ a.timeLabel }}</div>
+                <div class="rcp-appt-info">
+                  <div class="rcp-appt-patient">{{ a.patientName }}</div>
+                  <div class="rcp-appt-doctor">
+                    <i class="bi bi-clipboard2-pulse"></i> Dr. {{ a.doctorName }}
+                  </div>
+                </div>
+                <span class="pill" [class]="a.statusClass">{{ a.status }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Pending requests -->
+    <section class="rcp-col rcp-panel">
+      <div class="rcp-panel-head">
+        <div class="rcp-panel-title">
+          <i class="bi bi-envelope-paper"></i>
+          <h3>Pending Patient Requests</h3>
+          @if (pendingRequestsCount > 0) {
+            <span class="rcp-badge">{{ pendingRequestsCount }}</span>
+          }
+        </div>
+        <a class="rcp-panel-link" (click)="go('/receptionist/requests')">View all →</a>
+      </div>
+
+      <div class="rcp-panel-body">
+        @if (!loading && pendingRequests.length === 0) {
+          <div class="rcp-empty">
+            <i class="bi bi-inbox"></i>
+            <div>No pending requests. You're all caught up!</div>
+          </div>
+        }
+        @if (loading) {
+          <div class="rcp-loading"><i class="bi bi-hourglass-split me-2"></i>Loading...</div>
+        }
+
+        @if (!loading && pendingRequests.length > 0) {
+          <div class="rcp-req-list">
+            @for (r of pendingRequests; track r) {
+              <div class="rcp-req">
+                <div class="rcp-req-ic"><i class="bi bi-chat-left-text"></i></div>
+                <div class="rcp-req-info">
+                  <div class="rcp-req-patient">{{ r.patientName }}</div>
+                  <div class="rcp-req-msg">{{ r.message }}</div>
+                  <div class="rcp-req-date">{{ r.submittedAt | date: 'dd MMM yyyy' }}</div>
+                </div>
+                <button class="rcp-req-btn" (click)="bookForRequest(r)" title="Book appointment">
+                  <i class="bi bi-calendar-plus"></i>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+</app-layout>
